@@ -138,6 +138,15 @@ h2 { font-size: clamp(60px, 8vw, 116px); margin-bottom: 34px; }
 .instalacja .pill.obrys { color: var(--cream); box-shadow: inset 0 0 0 3px var(--cream); margin-bottom: 0; }
 .instalacja .pill.obrys:hover { background: var(--cream); color: var(--ink); }
 
+/* dołącz: podanie dla artystów */
+.dolacz { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+.podanie { background: var(--cream); border: 3px solid var(--ink); border-radius: 24px; padding: 30px; box-shadow: 0 8px 0 var(--ink); }
+.podanie h3 { font-size: 50px; margin-bottom: 16px; }
+.podanie ol { margin: 0 0 26px; padding-left: 1.4em; }
+.podanie li { margin-bottom: .5em; }
+.podanie .pill { margin-bottom: 18px; }
+.podanie .drobne { font-size: 14px; margin: 0; }
+
 /* kontakt i stopka */
 .kontakt .przyciski { margin-top: 30px; }
 footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 30px; padding-bottom: 50px; border-top: 3px solid var(--ink); }
@@ -181,7 +190,8 @@ body { overflow-x: clip; }
   .telefon { justify-self: center; width: min(340px, 78vw); margin-top: 48px; }
   .telefon .ekran { width: 100%; height: auto; aspect-ratio: 9 / 16; }
   .graj .pill { font-size: 12px; }
-  .uslugi, .kroki { grid-template-columns: 1fr; }
+  .uslugi, .kroki, .dolacz { grid-template-columns: 1fr; }
+  .dolacz { gap: 30px; }
   section { padding: 64px 0; }
   .zrzut { max-width: 420px; }
 }
@@ -191,6 +201,7 @@ body { overflow-x: clip; }
   .logo b { font-size: 25px; }
   .pill { padding: 1em 1.3em; letter-spacing: .16em; }
   .karta { padding: 24px 22px 10px; }
+  .podanie { padding: 24px 22px; }
 }
 </style>
 </head>
@@ -221,6 +232,7 @@ body { overflow-x: clip; }
       <a href="#przed-po">Przed / po</a>
       <a href="#uslugi">Usługi</a>
       <a href="#odessij">ODESSIJ</a>
+      <a href="#dolacz">Dołącz</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
   </div>
@@ -313,6 +325,27 @@ body { overflow-x: clip; }
     <div class="tasma krem" style="--kat:1.2deg" data-kier="1" data-tekst="Napisz|Instagram|TikTok|YouTube|Od 150 zł"><div class="tor"></div></div>
   </div>
 
+  <section id="dolacz">
+    <div class="wrap dolacz">
+      <div>
+        <p class="etykieta">Dla artystów</p>
+        <h2>Dołącz</h2>
+        <p>Szukam ludzi z własnym klimatem: wokalistów, raperów, podcasterów. Nie liczy się sprzęt ani liczba obserwujących. Liczy się to, czy czujesz ten vibe.</p>
+        <p>Jeśli pasujemy, Twój numer pokażę na kanałach Zero Latencji: przed i po na Instagramie, TikToku i YouTube. Miks w normalnej cenie, od 150 zł.</p>
+      </div>
+      <div class="podanie">
+        <h3>Podanie</h3>
+        <ol>
+          <li>Kim jesteś i co robisz, w dwóch, trzech zdaniach.</li>
+          <li>Link do Twojego numeru albo nagrania. Może być demo z telefonu.</li>
+          <li>Dlaczego chcesz dołączyć.</li>
+        </ol>
+        <a class="pill" id="podanie" href="https://ig.me/m/zerolatencji" target="_blank" rel="noopener">Skopiuj wzór i napisz</a>
+        <p class="drobne">Przycisk kopiuje wzór podania i otwiera Instagram. Wklej go w wiadomości i uzupełnij.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="kontakt" id="kontakt">
     <div class="wrap">
       <p class="etykieta">Kontakt</p>
@@ -385,7 +418,7 @@ body { overflow-x: clip; }
   function odkrywanie() {
     if (cichy) return;
     const o = new IntersectionObserver(w => w.forEach(e => { if (e.isIntersecting) { e.target.classList.add("widac"); o.unobserve(e.target); } }), { threshold: .12 });
-    document.querySelectorAll("section h2, section .etykieta, .karta, .krok, .uwaga, .zrzut, .darmo, .podtytul, .odessij p, .kontakt p, .kontakt .przyciski")
+    document.querySelectorAll("section h2, section .etykieta, .karta, .krok, .uwaga, .zrzut, .darmo, .podtytul, .odessij p, .dolacz > div > p, .podanie, .kontakt p, .kontakt .przyciski")
       .forEach(el => { if (el.closest(".odkryj")) return; el.classList.add("odkryj"); o.observe(el); });
     document.querySelectorAll(".uslugi .karta:nth-child(even), .kroki .krok:nth-child(2)").forEach(el => { el.style.transitionDelay = "90ms"; });
     document.querySelectorAll(".kroki .krok:nth-child(3)").forEach(el => { el.style.transitionDelay = "180ms"; });
@@ -473,6 +506,16 @@ body { overflow-x: clip; }
     const kopiuj = inst.querySelector(".kopiuj");
     kopiuj.addEventListener("click", () => navigator.clipboard.writeText(document.getElementById("komenda").textContent)
       .then(() => { kopiuj.textContent = "Skopiowane"; setTimeout(() => { kopiuj.textContent = "Kopiuj"; }, 2500); }, () => {}));
+  })();
+
+  // „Dołącz”: przycisk kopiuje wzór podania do schowka, a link otwiera Instagram w nowej karcie
+  (() => {
+    const b = document.getElementById("podanie");
+    if (!b) return;
+    const WZOR = "Podanie do Zero Latencji\n\nKim jestem i co robię: \nLink do numeru: \nDlaczego chcę dołączyć: ";
+    b.addEventListener("click", () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(WZOR).then(() => { b.textContent = "Wzór skopiowany"; }, () => {});
+    });
   })();
 
   document.fonts.ready.then(() => {
