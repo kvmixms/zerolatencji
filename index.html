@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Latencji: mix, mastering, wokale, podcasty</title>
+<meta name="description" content="Mix i mastering, strojenie i czyszczenie wokali, montaż podcastów. Od 150 zł. ODESSIJ: de-esser z jedną gałką, pierwsze 20 pobrań za darmo.">
+<meta property="og:title" content="Zero Latencji">
+<meta property="og:description" content="Mix, mastering, wokale, podcasty. Od 150 zł. ODESSIJ: de-esser z jedną gałką.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta name="theme-color" content="#FD6A01"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Teko"; src: url("fonts/Teko-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Source Code Pro"; src: url("fonts/SourceCodePro-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+:root {
+  --orange: #FD6A01; --deep: #B84A00; --ink: #121214; --cream: #F6EBDA;
+  --grid: rgba(0, 0, 0, .06);
+  --teko: "Teko", "Arial Narrow", sans-serif;
+  --mono: "Source Code Pro", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--ink); font: 500 17px/1.65 var(--mono);
+  background-color: var(--orange);
+  background-image: linear-gradient(var(--grid) 2px, transparent 2px), linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+  background-size: 45px 45px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--teko); font-weight: 700; text-transform: uppercase; margin: 0; line-height: .82; letter-spacing: .01em; }
+p { margin: 0 0 1em; max-width: 34em; }
+.etykieta { font-size: 13px; letter-spacing: .32em; text-transform: uppercase; margin: 0 0 18px; }
+
+/* przyciski jak LISTEN w ODESSIJ */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .7em;
+  background: var(--ink); color: var(--cream); border: 0; border-radius: 999px;
+  padding: 1em 1.7em; font: 500 15px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer; box-shadow: 0 6px 0 var(--deep);
+  transition: transform .1s, box-shadow .1s;
+}
+.pill:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--deep); }
+.pill:active { transform: translateY(6px); box-shadow: 0 0 0 var(--deep); }
+.pill.obrys { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+.pill.obrys:hover { background: var(--ink); color: var(--cream); transform: none; }
+.pill.pomarancz { background: var(--orange); color: var(--ink); }
+
+/* logo: pokrętło + ZERO / LATENCJI */
+.logo { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+.logo svg { height: 62px; width: auto; }
+.logo b { font: 700 30px/.78 var(--teko); text-transform: uppercase; padding-top: 6px; }
+
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 22px; padding-bottom: 22px; }
+nav { display: flex; gap: 26px; }
+nav a { font-size: 13px; letter-spacing: .26em; text-transform: uppercase; text-decoration: none; }
+nav a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+/* start */
+.start .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 64px; align-items: start; padding-top: 40px; padding-bottom: 90px; }
+.start .wrap > .etykieta { grid-column: 1 / -1; }
+.start h1 { font-size: clamp(68px, 9.6vw, 148px); margin-bottom: 26px; }
+.start h1 span { display: block; }
+/* kolumna tekstu nad telefonem (przy przewijaniu na niego wjeżdża); pomarańczowa obwódka trzyma nagłówek czytelnym na filmie,
+   a pusta część kolumny nie zasłania kliknięć w film i przyciski */
+.start .wrap > div { position: relative; z-index: 3; pointer-events: none; }
+.start .wrap > div > p, .start .wrap > div > .cena, .start .wrap > div > .przyciski > * { pointer-events: auto; }
+.start h1 { text-shadow: 4px 0 var(--orange), -4px 0 var(--orange), 0 4px var(--orange), 0 -4px var(--orange), 3px 3px var(--orange), -3px 3px var(--orange), 3px -3px var(--orange), -3px -3px var(--orange); }
+.telefon .podpis { transition: opacity .2s; }
+.start p { font-size: 18px; }
+.cena { display: inline-block; font: 700 64px/1 var(--teko); background: var(--ink); color: var(--cream); border-radius: 999px; padding: 14px 34px 4px; box-shadow: 0 7px 0 var(--deep); margin: 6px 0 34px; }
+.przyciski { display: flex; flex-wrap: wrap; gap: 16px 18px; }
+/* telefon: na komputerze tak wysoki jak nagłówek (--h ustawia skrypt), prawą krawędzią równo z menu */
+.telefon { justify-self: end; width: min-content; margin: 0; }
+.obudowa { position: relative; }
+.obudowa::before, .obudowa::after { content: ""; position: absolute; width: 4px; background: var(--ink); }
+.obudowa::before { left: -4px; top: 19%; height: 12%; border-radius: 3px 0 0 3px; }
+.obudowa::after { right: -4px; top: 27%; height: 16%; border-radius: 0 3px 3px 0; }
+.telefon .ekran { position: relative; height: var(--h, 604px); width: calc(var(--h, 604px) * 9 / 16); border-radius: 36px; overflow: hidden; background: var(--ink); border: 8px solid var(--ink); box-shadow: 0 14px 0 var(--deep); }
+.telefon video { width: 100%; height: 100%; display: block; object-fit: cover; cursor: pointer; }
+.wyspa { position: absolute; z-index: 2; top: 8px; left: 50%; width: 30%; height: 22px; transform: translateX(-50%); background: var(--ink); border-radius: 999px; pointer-events: none; }
+.graj { position: absolute; z-index: 2; left: 0; right: 0; top: 88%; transform: translateY(-50%); display: flex; justify-content: center; gap: 12px; pointer-events: none; }
+/* oba przyciski tej samej szerokości; lewy margines .22em wyrównuje odstęp po ostatniej literze */
+.graj .pill { pointer-events: auto; font-size: 14px; width: 9em; padding: 1em 0 1em .22em; }
+.graj svg { width: 13px; height: 13px; }
+.graj .ikona-pauza, .graj .tu .ikona-graj { display: none; }
+.graj .tu .ikona-pauza { display: block; }
+.graj .pill.tu { background: var(--cream); color: var(--ink); }
+.graj[hidden], .postep[hidden] { display: none; }
+.pill:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.postep { position: absolute; z-index: 2; left: 12%; right: 12%; bottom: 14px; height: 22px; cursor: pointer; display: flex; align-items: center; }
+.postep::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: rgba(18, 18, 20, .2); }
+.postep i { position: relative; display: block; height: 4px; width: 0; border-radius: 2px; background: var(--ink); transition: width .25s linear; }
+.telefon .podpis { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; text-align: center; margin-top: 30px; }
+
+/* sekcje */
+section { padding: 90px 0; }
+h2 { font-size: clamp(60px, 8vw, 116px); margin-bottom: 34px; }
+.uslugi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+.karta { background: var(--cream); border: 3px solid var(--ink); border-radius: 24px; padding: 30px 30px 14px; box-shadow: 0 8px 0 var(--ink); }
+.karta .nr { font-size: 13px; letter-spacing: .3em; margin-bottom: 14px; }
+.karta h3 { font-size: 50px; margin-bottom: 14px; }
+.uwaga { margin-top: 44px; font-size: 18px; }
+.kroki { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 30px; }
+.krok { border-top: 3px solid var(--ink); padding-top: 16px; }
+.krok h3 { font-size: 44px; margin: 6px 0 10px; }
+
+/* ODESSIJ na ciemnym */
+.ciemna { background-color: var(--ink); color: var(--cream);
+  background-image: linear-gradient(rgba(246,235,218,.035) 2px, transparent 2px), linear-gradient(90deg, rgba(246,235,218,.035) 2px, transparent 2px);
+  background-size: 45px 45px; }
+.odessij { display: grid; grid-template-columns: .8fr 1.2fr; gap: 60px; align-items: start; }
+.zrzut img { width: 100%; height: auto; display: block; border-radius: 24px; box-shadow: 0 14px 0 var(--deep); }
+.ciemna h2 { color: var(--orange); margin-bottom: 14px; }
+.podtytul { font-size: 14px; letter-spacing: .3em; text-transform: uppercase; margin-bottom: 26px; }
+.darmo { margin-top: 34px; background: var(--orange); color: var(--ink); border-radius: 24px; padding: 30px; box-shadow: 0 8px 0 var(--deep); }
+.darmo h3 { font-size: clamp(46px, 5vw, 64px); margin-bottom: 14px; }
+.darmo .pill { margin: 8px 0 22px; }
+.specyfikacja { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; margin: 0; }
+.licznik { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; margin: -6px 0 20px; }
+/* po kliknięciu „Pobierz”: instalacja jedną linijką w Terminalu */
+.instalacja { background: var(--ink); color: var(--cream); border-radius: 18px; padding: 24px; margin: 0 0 22px; }
+.instalacja h4 { font: 700 38px/.9 var(--teko); text-transform: uppercase; margin: 0 0 12px; color: var(--orange); }
+.instalacja ol { margin: 0 0 12px; padding-left: 1.3em; }
+.instalacja li, .instalacja p { font-size: 14px; line-height: 1.6; }
+.komenda { display: flex; gap: 12px; align-items: flex-start; background: #000; border-radius: 12px; padding: 14px; margin: 0 0 14px; }
+.komenda code { flex: 1; font: 500 12px/1.55 var(--mono); color: var(--cream); overflow-wrap: anywhere; }
+.kopiuj { flex: none; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; background: var(--orange); color: var(--ink); border: 0; border-radius: 999px; padding: .8em 1.1em; cursor: pointer; }
+.instalacja .pill.obrys { color: var(--cream); box-shadow: inset 0 0 0 3px var(--cream); margin-bottom: 0; }
+.instalacja .pill.obrys:hover { background: var(--cream); color: var(--ink); }
+
+/* kontakt i stopka */
+.kontakt .przyciski { margin-top: 30px; }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 30px; padding-bottom: 50px; border-top: 3px solid var(--ink); }
+footer small { font-size: 13px; letter-spacing: .24em; }
+
+/* ===== przejścia między sekcjami: cienkie taśmy z napisem + gałka przed ODESSIJ, treść wjeżdża od dołu ===== */
+body { overflow-x: clip; }
+.pr { position: relative; z-index: 3; pointer-events: none; }
+
+/* taśma z jadącym napisem */
+.pr-tasma { height: 150px; margin: -75px 0; overflow: hidden; }
+.tasma { position: absolute; left: -5%; width: 110%; top: 50%; transform: translateY(-50%) rotate(var(--kat)); padding: 12px 0 6px; box-shadow: 0 4px 0 var(--deep); overflow: hidden; }
+.tasma.czarna { background: var(--ink); color: var(--cream); }
+.tasma.krem { background: var(--cream); color: var(--ink); }
+.tor { display: flex; width: max-content; will-change: transform; }
+.zestaw { display: flex; align-items: center; font: 700 30px/1 var(--teko); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+.zestaw span { padding: 0 .6em; }
+.zestaw i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); margin-top: -5px; }
+
+/* gałka na granicy sekcji, kręci się przy przewijaniu */
+.pr-galka { height: 0; }
+.tarcza { position: absolute; left: 50%; top: 0; width: 120px; height: 120px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 3px var(--ink); }
+.tarcza svg { width: 100%; height: 100%; display: block; }
+
+/* treść wjeżdża delikatnie od dołu */
+.odkryj { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.odkryj.widac { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .odkryj { opacity: 1; transform: none; transition: none; }
+}
+
+@media (max-width: 900px) {
+  nav { display: none; }
+  .zestaw { font-size: 24px; }
+  .zestaw i { width: 7px; height: 7px; margin-top: -4px; }
+  .pr-tasma { height: 120px; margin: -60px 0; }
+  .tarcza { width: 96px; height: 96px; }
+  .start .wrap, .odessij { grid-template-columns: 1fr; }
+  .start .wrap { padding-bottom: 60px; }
+  .telefon { justify-self: center; width: min(340px, 78vw); margin-top: 48px; }
+  .telefon .ekran { width: 100%; height: auto; aspect-ratio: 9 / 16; }
+  .graj .pill { font-size: 12px; }
+  .uslugi, .kroki { grid-template-columns: 1fr; }
+  section { padding: 64px 0; }
+  .zrzut { max-width: 420px; }
+}
+@media (max-width: 480px) {
+  .wrap { padding: 0 16px; }
+  .logo svg { height: 50px; }
+  .logo b { font-size: 25px; }
+  .pill { padding: 1em 1.3em; letter-spacing: .16em; }
+  .karta { padding: 24px 22px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Pokrętło ustawione na 0 (to samo co w logo, awatarze i ODESSIJ). Kolory przez zmienne na <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pokretlo" viewBox="-320 -345 640 605">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path stroke-width="12" d="M122.6-240.6L136.2-267.3M218.4-158.7L242.7-176.3M266.7-42.2L296.3-46.9M256.8 83.4L285.3 92.7M-122.6-240.6L-136.2-267.3M-218.4-158.7L-242.7-176.3M-266.7-42.2L-296.3-46.9M-256.8 83.4L-285.3 92.7"/>
+      <path stroke-width="16" d="M181 181L224.9 224.9M-181 181L-224.9 224.9"/>
+    </g>
+    <path fill="currentColor" fill-rule="evenodd" d="M-26-321a16 16 0 0 1 16-16h20a16 16 0 0 1 16 16v46a16 16 0 0 1-16 16h-20a16 16 0 0 1-16-16zM-9-315a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z"/>
+    <circle cy="14" r="237" style="fill: var(--k-cien, #B84A00)"/>
+    <circle r="237" style="fill: var(--k-korpus, #121214)"/>
+    <circle r="207" fill="none" stroke-width="4" style="stroke: var(--k-ring, rgba(246,235,218,.09))"/>
+    <rect x="-20" y="-223" width="40" height="143" rx="20" style="fill: var(--k-wskaznik, #F6EBDA)"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Zero Latencji, strona główna">
+      <svg viewBox="0 0 640 605" aria-hidden="true"><use href="#pokretlo" width="640" height="605"/></svg>
+      <b>Zero<br>Latencji</b>
+    </a>
+    <nav aria-label="Menu">
+      <a href="#przed-po">Przed / po</a>
+      <a href="#uslugi">Usługi</a>
+      <a href="#odessij">ODESSIJ</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="start" id="przed-po">
+    <div class="wrap">
+      <p class="etykieta">Mix · Mastering · Wokale · Podcasty</p>
+      <div>
+        <h1><span>Wyślij ślady.</span><span>Odbierz gotowy</span><span>numer.</span></h1>
+        <p>Miksuję i masteruję utwory, stroję i czyszczę wokale, montuję podcasty. Piszę też własne wtyczki, np. de-esser ODESSIJ.</p>
+        <div class="cena">Od 150 zł</div>
+        <div class="przyciski">
+          <a class="pill" href="https://ig.me/m/zerolatencji">Napisz na Instagramie</a>
+          <a class="pill obrys" href="#odessij">Pobierz ODESSIJ</a>
+        </div>
+      </div>
+      <figure class="telefon">
+        <div class="obudowa">
+          <div class="ekran">
+            <video src="media/daleko-przed-po.mp4" poster="media/daleko-plakat.jpg" controls playsinline preload="metadata" aria-label="Przed / po: utwór „Daleko”"></video>
+            <span class="wyspa" aria-hidden="true"></span>
+            <div class="graj" hidden>
+              <button class="pill" type="button" data-od="0" aria-label="Posłuchaj: przed"><svg class="ikona-graj" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z" fill="currentColor"/></svg><svg class="ikona-pauza" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="7.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/></svg>Przed</button>
+              <button class="pill" type="button" data-od="17" aria-label="Posłuchaj: po"><svg class="ikona-graj" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z" fill="currentColor"/></svg><svg class="ikona-pauza" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="7.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/></svg>Po</button>
+            </div>
+            <div class="postep" hidden><i></i></div>
+          </div>
+        </div>
+        <figcaption class="podpis">Przed / po · utwór „Daleko”</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="pr pr-tasma" aria-hidden="true">
+    <div class="tasma czarna" style="--kat:-1.2deg" data-kier="-1" data-tekst="Mix|Mastering|Wokale|Podcasty|Od 150 zł"><div class="tor"></div></div>
+  </div>
+
+  <section id="uslugi">
+    <div class="wrap">
+      <p class="etykieta">Co robię</p>
+      <h2>Usługi</h2>
+      <div class="uslugi">
+        <div class="karta"><div class="nr">01</div><h3>Mix i mastering</h3><p>Wysyłasz ślady i bit, dostajesz gotowy numer do wrzucenia na Spotify i YouTube.</p></div>
+        <div class="karta"><div class="nr">02</div><h3>Sam mastering</h3><p>Masz już miks? Dopracuję głośność i brzmienie całości.</p></div>
+        <div class="karta"><div class="nr">03</div><h3>Wokale</h3><p>Strojenie, czyszczenie z szumów, syków i trzasków, wyrównanie do bitu.</p></div>
+        <div class="karta"><div class="nr">04</div><h3>Podcasty</h3><p>Montaż rozmowy, wycięcie wpadek i dłużyzn, równa głośność i czysty głos.</p></div>
+      </div>
+      <p class="uwaga">Każda usługa od 150 zł. Dokładną cenę podam, jak posłucham materiału.</p>
+      <div class="kroki">
+        <div class="krok"><div class="nr etykieta" style="margin:0">01</div><h3>Napisz</h3><p>Opisz, co masz do zrobienia.</p></div>
+        <div class="krok"><div class="nr etykieta" style="margin:0">02</div><h3>Wyślij pliki</h3><p>Ślady WAV albo nagranie, np. przez Dysk Google lub WeTransfer.</p></div>
+        <div class="krok"><div class="nr etykieta" style="margin:0">03</div><h3>Odbierz</h3><p>Dostajesz gotowy plik do odsłuchu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pr pr-galka" aria-hidden="true"><div class="tarcza"></div></div>
+
+  <section class="ciemna" id="odessij">
+    <div class="wrap odessij">
+      <div class="zrzut"><img src="media/odessij.png" width="900" height="1250" alt="Okno wtyczki ODESSIJ: pomarańczowe tło, jedna czarna gałka Amount ustawiona na 50%, przycisk Listen" loading="lazy"></div>
+      <div>
+        <p class="etykieta">Moja wtyczka</p>
+        <h2>ODESSIJ</h2>
+        <p class="podtytul">De-esser z jedną gałką</p>
+        <p>Ścina ostre „s”, „sz”, „ś”, „c” i „cz”. Sam dopasowuje się do głosu, więc nie szukasz progu ani częstotliwości. Kręcisz jedną gałką. Przycisk LISTEN pozwala usłyszeć tylko to, co wtyczka zabiera.</p>
+
+        <div class="darmo">
+          <h3>Pierwsze 20 osób za darmo</h3>
+          <p>W zamian proszę o krótką opinię: co działa, a co nie. Kolejne osoby: 15 €.</p>
+          <!-- plik leży w wydaniu na GitHubie; licznik pobrań z API GitHuba (skrypt na dole), po 20 przycisk prowadzi na Instagram -->
+          <a class="pill" id="pobierz" href="https://github.com/kvmixms/zerolatencji/releases/download/odessij-0.1.0/ODESSIJ-macOS.zip">Pobierz za darmo</a>
+          <p class="licznik" id="licznik" hidden></p>
+          <div class="instalacja" id="instalacja" hidden>
+            <h4>Instalacja</h4>
+            <p>Plik pobiera się do folderu Pobrane. Otwórz Terminal (Cmd + spacja, wpisz „Terminal”), wklej tę linijkę i naciśnij Enter. Linijka sama rozpakuje plik i zainstaluje wtyczkę.</p>
+            <div class="komenda"><code id="komenda">cd ~/Downloads &amp;&amp; { ditto -xk ODESSIJ-macOS.zip . 2&gt;/dev/null; cd ODESSIJ; } &amp;&amp; mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components &amp;&amp; cp -R Odessij.vst3 ~/Library/Audio/Plug-Ins/VST3/ &amp;&amp; cp -R Odessij.component ~/Library/Audio/Plug-Ins/Components/ &amp;&amp; xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Odessij.vst3 ~/Library/Audio/Plug-Ins/Components/Odessij.component &amp;&amp; echo Gotowe</code><button class="kopiuj" type="button">Kopiuj</button></div>
+            <p>Wtyczka nie jest jeszcze podpisana u Apple, dlatego potrzebna jest ta linijka. Potem uruchom DAW jeszcze raz i szukaj „Zero Latencji / Odessij”. Jak już posłuchasz, napisz mi, co działa, a co nie.</p>
+            <a class="pill obrys" href="https://ig.me/m/zerolatencji">Napisz opinię</a>
+          </div>
+          <p class="specyfikacja">VST3 · AU · macOS (Apple i Intel) · Windows wkrótce</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pr pr-tasma" aria-hidden="true">
+    <div class="tasma krem" style="--kat:1.2deg" data-kier="1" data-tekst="Napisz|Instagram|TikTok|YouTube|Od 150 zł"><div class="tor"></div></div>
+  </div>
+
+  <section class="kontakt" id="kontakt">
+    <div class="wrap">
+      <p class="etykieta">Kontakt</p>
+      <h2>Napisz</h2>
+      <p>Opisz, co masz do zrobienia. Najszybciej odpowiadam na Instagramie.</p>
+      <div class="przyciski">
+        <a class="pill" href="https://ig.me/m/zerolatencji">Instagram</a>
+        <a class="pill obrys" href="https://www.tiktok.com/@zerolatencji">TikTok</a>
+        <a class="pill obrys" href="https://www.youtube.com/@zerolatencji">YouTube</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Zero Latencji, do góry">
+      <svg viewBox="0 0 640 605" aria-hidden="true"><use href="#pokretlo" width="640" height="605"/></svg>
+      <b>Zero<br>Latencji</b>
+    </a>
+    <small>© 2026 ZERO LATENCJI</small>
+  </div>
+</footer>
+
+<script>
+// Przejścia między sekcjami: taśmy z napisem i gałka. Jedna pętla animacji, rusza tylko to, co widać.
+(() => {
+  const cichy = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const INK = "#121214", CREAM = "#F6EBDA", DEEP = "#B84A00";
+  const zadania = [];
+  const obserwator = new IntersectionObserver(wpisy => wpisy.forEach(w => { w.target._z.widac = w.isIntersecting; }), { rootMargin: "120px 0px" });
+  function dodaj(el, rysuj) { const z = { widac: false, rysuj }; el._z = z; zadania.push(z); obserwator.observe(el); }
+
+  // taśma: napis jedzie powoli sam i trochę szybciej przy przewijaniu
+  function tasma(el) {
+    const pasy = [...el.querySelectorAll(".tasma")].map(b => {
+      const tor = b.querySelector(".tor"), zestaw = document.createElement("div");
+      zestaw.className = "zestaw"; tor.append(zestaw);
+      const potrzeba = Math.max(innerWidth, screen.width || 0) * 1.25;
+      do { b.dataset.tekst.split("|").forEach(s => { const sp = document.createElement("span"); sp.textContent = s; zestaw.append(sp, document.createElement("i")); }); }
+      while (zestaw.offsetWidth < potrzeba && zestaw.children.length < 400);
+      tor.append(zestaw.cloneNode(true));
+      return { tor, zestaw, kier: +b.dataset.kier, s: zestaw.offsetWidth };
+    });
+    addEventListener("resize", () => pasy.forEach(p => { p.s = p.zestaw.offsetWidth; }));
+    dodaj(el, (t, y) => pasy.forEach(p => {
+      const d = (((cichy ? 0 : t * 22 + y * .35) % p.s) + p.s) % p.s;
+      p.tor.style.transform = `translate3d(${p.kier < 0 ? -d : d - p.s}px,0,0)`;
+    }));
+  }
+
+  // gałka: od 0 do 100, gdy granica sekcji przechodzi przez ekran
+  const kreska = (a, r1, r2) => { const r = a * Math.PI / 180, s = Math.sin(r), c = -Math.cos(r); return `M${(s * r1).toFixed(1)} ${(c * r1).toFixed(1)}L${(s * r2).toFixed(1)} ${(c * r2).toFixed(1)}`; };
+  const KRESKI = [27, 54, 81, 108].flatMap(a => [a, -a]).map(a => kreska(a, 270, 300)).join("");
+  const SKRAJ = [135, -135].map(a => kreska(a, 256, 318)).join("");
+  function galka(el) {
+    const tarcza = el.querySelector(".tarcza");
+    tarcza.innerHTML = `<svg viewBox="-345 -345 690 690"><g fill="none" stroke="${INK}" stroke-linecap="round"><path stroke-width="14" d="${KRESKI}"/><path stroke-width="18" d="${SKRAJ}"/></g>
+      <circle cy="14" r="225" fill="${DEEP}"/><g class="obrot"><circle r="225" fill="${INK}"/><circle r="196" fill="none" stroke="rgba(246,235,218,.09)" stroke-width="4"/><rect x="-21" y="-212" width="42" height="136" rx="21" fill="${CREAM}"/></g></svg>`;
+    const obrot = tarcza.querySelector(".obrot");
+    let kat = -135;
+    dodaj(el, () => {
+      const p = Math.max(0, Math.min(1, 1 - el.getBoundingClientRect().top / innerHeight));
+      const cel = -135 + 270 * p; kat += (cel - kat) * (cichy ? 1 : .12);
+      obrot.setAttribute("transform", `rotate(${kat.toFixed(2)})`);
+    });
+  }
+
+  // treść wjeżdża delikatnie od dołu
+  function odkrywanie() {
+    if (cichy) return;
+    const o = new IntersectionObserver(w => w.forEach(e => { if (e.isIntersecting) { e.target.classList.add("widac"); o.unobserve(e.target); } }), { threshold: .12 });
+    document.querySelectorAll("section h2, section .etykieta, .karta, .krok, .uwaga, .zrzut, .darmo, .podtytul, .odessij p, .kontakt p, .kontakt .przyciski")
+      .forEach(el => { if (el.closest(".odkryj")) return; el.classList.add("odkryj"); o.observe(el); });
+    document.querySelectorAll(".uslugi .karta:nth-child(even), .kroki .krok:nth-child(2)").forEach(el => { el.style.transitionDelay = "90ms"; });
+    document.querySelectorAll(".kroki .krok:nth-child(3)").forEach(el => { el.style.transitionDelay = "180ms"; });
+  }
+  odkrywanie();
+
+  // telefon: na komputerze wysoki jak nagłówek; własny przycisk „Posłuchaj” i pasek postępu zamiast szarych kontrolek
+  (() => {
+    const tel = document.querySelector(".telefon"), h1 = document.querySelector(".start h1");
+    if (!tel || !h1) return;
+    const duzy = matchMedia("(min-width: 901px)");
+    const dopasuj = () => { if (duzy.matches) tel.style.setProperty("--h", Math.max(420, h1.offsetHeight) + "px"); else tel.style.removeProperty("--h"); };
+    new ResizeObserver(dopasuj).observe(h1);
+    duzy.addEventListener("change", dopasuj);
+    dopasuj();
+    const v = tel.querySelector("video"), graj = tel.querySelector(".graj"), pasek = tel.querySelector(".postep"), wyp = pasek.querySelector("i");
+    v.controls = false; graj.hidden = false; pasek.hidden = false;
+    // dwa przyciski: „Przed” gra od początku, „Po” skacze do części po obróbce; grający jest kremowy i działa jak pauza
+    const przyciski = [...graj.querySelectorAll("button")], PO = +przyciski[1].dataset.od;
+    const czesc = () => v.currentTime >= PO - .05 ? 1 : 0;
+    const stan = () => { const c = czesc(); przyciski.forEach((b, i) => b.classList.toggle("tu", !v.paused && i === c)); };
+    przyciski.forEach((b, i) => b.addEventListener("click", e => {
+      if (e.detail) b.blur();   // po kliknięciu myszą bez grubej obwódki (z klawiatury zostaje)
+      if (!v.paused && czesc() === i) { v.pause(); return; }
+      if (czesc() !== i) v.currentTime = +b.dataset.od;
+      v.play().catch(() => {});
+    }));
+    v.addEventListener("click", () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+    ["play", "pause", "seeked"].forEach(z => v.addEventListener(z, stan));
+    v.addEventListener("ended", () => { v.currentTime = 0; stan(); });
+    v.addEventListener("timeupdate", () => { wyp.style.width = (v.duration ? v.currentTime / v.duration * 100 : 0) + "%"; stan(); });
+    pasek.addEventListener("click", e => { const b = pasek.getBoundingClientRect(); if (v.duration) v.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * v.duration; });
+  })();
+
+  // sekcja startowa: przy przewijaniu w dół tekst i telefon zbliżają się do siebie po równo (do środka),
+  // nagłówek wjeżdża na telefon i jest nad nim; przy przewijaniu w górę wracają na miejsce; tylko na komputerze
+  (() => {
+    const kol = document.querySelector(".start .wrap > div"), tel = document.querySelector(".telefon");
+    if (!kol || !tel || cichy) return;
+    const duzy = matchMedia("(min-width: 901px)"), zakres = document.createRange();
+    const linie = [...kol.querySelectorAll("h1 span")], podpis = tel.querySelector(".podpis");
+    const gladko = p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+    let x = 0, max = 0;
+    dodaj(kol, (t, y) => {
+      let cel = 0;
+      if (duzy.matches) {
+        let prawy = 0;   // prawa krawędź najszerszej linijki nagłówka
+        for (const el of linie) { zakres.selectNodeContents(el); prawy = Math.max(prawy, zakres.getBoundingClientRect().right); }
+        max = Math.max(0, ((tel.getBoundingClientRect().left + x) - (prawy - x) + 56) / 2);   // nagłówek wchodzi 56 px na telefon
+        cel = max * gladko(Math.min(1, y / (innerHeight * .5)));
+      }
+      x += (cel - x) * .14;
+      if (Math.abs(cel - x) < .2) x = cel;
+      podpis.style.opacity = max && x ? Math.max(0, 1 - x / max * 1.6).toFixed(2) : "";   // podpis znika, zanim najedzie na niego akapit
+      kol.style.transform = x ? `translateX(${x.toFixed(1)}px)` : "";
+      tel.style.transform = x ? `translateX(${(-x).toFixed(1)}px)` : "";
+    });
+  })();
+
+  // ODESSIJ: pierwsze 20 pobrań za darmo. GitHub liczy pobrania pliku; po 20 przycisk prowadzi na Instagram.
+  // Pobierać można tylko na Macu (telefony i Windows nie zjadają darmowych sztuk).
+  (() => {
+    const btn = document.getElementById("pobierz");
+    if (!btn) return;
+    const IG = "https://ig.me/m/zerolatencji", ILE = 20, PLIK = "ODESSIJ-macOS.zip";
+    const licznik = document.getElementById("licznik"), inst = document.getElementById("instalacja");
+    const naIG = (napis, opis) => { btn.href = IG; btn.textContent = napis; licznik.textContent = opis; licznik.hidden = false; };
+    const mac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
+    if (!mac) { naIG("Napisz na Instagramie", "Na razie tylko na Maca. Otwórz stronę na Macu albo napisz, dam znać, kiedy wyjdzie wersja na Windowsa."); return; }
+    fetch("https://api.github.com/repos/kvmixms/zerolatencji/releases/tags/odessij-0.1.0")
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(d => {
+        const plik = d.assets.find(a => a.name === PLIK);
+        if (!plik) return;
+        const zostalo = Math.max(0, ILE - plik.download_count);
+        if (zostalo) { licznik.textContent = `Zostało darmowych: ${zostalo} z ${ILE}`; licznik.hidden = false; }
+        else naIG("Kup za 15 €", "Darmowe sztuki się rozeszły. Napisz na Instagramie, wyślę wtyczkę.");
+      })
+      .catch(() => {});
+    btn.addEventListener("click", () => {
+      if (btn.href === IG) return;
+      inst.hidden = false;
+      setTimeout(() => inst.scrollIntoView({ behavior: cichy ? "auto" : "smooth", block: "nearest" }), 300);
+    });
+    const kopiuj = inst.querySelector(".kopiuj");
+    kopiuj.addEventListener("click", () => navigator.clipboard.writeText(document.getElementById("komenda").textContent)
+      .then(() => { kopiuj.textContent = "Skopiowane"; setTimeout(() => { kopiuj.textContent = "Kopiuj"; }, 2500); }, () => {}));
+  })();
+
+  document.fonts.ready.then(() => {
+    document.querySelectorAll(".pr-tasma").forEach(tasma);
+    document.querySelectorAll(".pr-galka").forEach(galka);
+    (function petla(teraz) {
+      const y = scrollY;
+      for (const z of zadania) if (z.widac) z.rysuj(teraz / 1000, y);
+      requestAnimationFrame(petla);
+    })(performance.now());
+  });
+})();
+</script>
+
+</body>
+</html>
