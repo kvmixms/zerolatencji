@@ -149,6 +149,8 @@ h2 { font-size: clamp(60px, 8vw, 116px); margin-bottom: 34px; }
 
 /* kontakt i stopka */
 .kontakt .przyciski { margin-top: 30px; }
+.kawa { margin-top: 30px; font-size: 15px; }
+.kawa a { font-weight: 700; text-underline-offset: 4px; }
 footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 30px; padding-bottom: 50px; border-top: 3px solid var(--ink); }
 footer small { font-size: 13px; letter-spacing: .24em; }
 
@@ -313,7 +315,10 @@ body { overflow-x: clip; }
             <p>Plik pobiera się do folderu Pobrane. Otwórz Terminal (Cmd + spacja, wpisz „Terminal”), wklej tę linijkę i naciśnij Enter. Linijka sama rozpakuje plik i zainstaluje wtyczkę.</p>
             <div class="komenda"><code id="komenda">cd ~/Downloads &amp;&amp; { ditto -xk ODESSIJ-macOS.zip . 2&gt;/dev/null; cd ODESSIJ; } &amp;&amp; mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components &amp;&amp; cp -R Odessij.vst3 ~/Library/Audio/Plug-Ins/VST3/ &amp;&amp; cp -R Odessij.component ~/Library/Audio/Plug-Ins/Components/ &amp;&amp; xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Odessij.vst3 ~/Library/Audio/Plug-Ins/Components/Odessij.component &amp;&amp; echo Gotowe</code><button class="kopiuj" type="button">Kopiuj</button></div>
             <p>Wtyczka nie jest jeszcze podpisana u Apple, dlatego potrzebna jest ta linijka. Potem uruchom DAW jeszcze raz i szukaj „Zero Latencji / Odessij”. Jak już posłuchasz, napisz mi, co działa, a co nie.</p>
-            <a class="pill obrys" href="https://ig.me/m/zerolatencji">Napisz opinię</a>
+            <div class="przyciski">
+              <a class="pill obrys" href="https://ig.me/m/zerolatencji">Napisz opinię</a>
+              <a class="pill obrys" href="https://buycoffee.to/zero-latencji" target="_blank" rel="noopener">Postaw kawę</a>
+            </div>
           </div>
           <p class="specyfikacja">VST3 · AU · macOS (Apple i Intel) · Windows wkrótce</p>
         </div>
@@ -355,7 +360,9 @@ body { overflow-x: clip; }
         <a class="pill" href="https://ig.me/m/zerolatencji">Instagram</a>
         <a class="pill obrys" href="https://www.tiktok.com/@zerolatencji">TikTok</a>
         <a class="pill obrys" href="https://www.youtube.com/@zerolatencji">YouTube</a>
+        <a class="pill obrys" href="https://x.com/zerolatencji">X</a>
       </div>
+      <p class="kawa">Podoba Ci się, co robię? <a href="https://buycoffee.to/zero-latencji" target="_blank" rel="noopener">Postaw mi kawę</a>.</p>
     </div>
   </section>
 </main>
