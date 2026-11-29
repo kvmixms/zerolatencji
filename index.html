@@ -149,8 +149,9 @@ h2 { font-size: clamp(60px, 8vw, 116px); margin-bottom: 34px; }
 
 /* kontakt i stopka */
 .kontakt .przyciski { margin-top: 30px; }
-.kawa { margin-top: 30px; font-size: 15px; }
-.kawa a { font-weight: 700; text-underline-offset: 4px; }
+.kawa { margin-top: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.kawa p { font: 700 clamp(34px, 4vw, 48px)/1 var(--teko); text-transform: uppercase; margin: 0; padding-top: .12em; }
+.kawa .pill { font-size: 16px; }
 footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 30px; padding-bottom: 50px; border-top: 3px solid var(--ink); }
 footer small { font-size: 13px; letter-spacing: .24em; }
 
@@ -362,7 +363,10 @@ body { overflow-x: clip; }
         <a class="pill obrys" href="https://www.youtube.com/@zerolatencji">YouTube</a>
         <a class="pill obrys" href="https://x.com/zerolatencji">X</a>
       </div>
-      <p class="kawa">Podoba Ci się, co robię? <a href="https://buycoffee.to/zero-latencji" target="_blank" rel="noopener">Postaw mi kawę</a>.</p>
+      <div class="kawa">
+        <p>Podoba Ci się, co robię?</p>
+        <a class="pill" href="https://buycoffee.to/zero-latencji" target="_blank" rel="noopener">Postaw mi kawę</a>
+      </div>
     </div>
   </section>
 </main>
