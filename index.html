@@ -206,6 +206,22 @@ body { overflow-x: clip; }
   .karta { padding: 24px 22px 10px; }
   .podanie { padding: 24px 22px; }
 }
+/* Pokrętło odpada z logo i spada. Kto zareaguje, gra na całym ekranie. */
+.spad { position: fixed; left: 0; top: 0; z-index: 80; margin: 0; border: 0; background: none; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.spad svg { display: block; width: 100%; height: 100%; filter: drop-shadow(3px 0 0 var(--orange)) drop-shadow(-3px 0 0 var(--orange)) drop-shadow(0 3px 0 var(--orange)) drop-shadow(0 -3px 0 var(--orange)); }
+.spad:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; border-radius: 50%; }
+.spad-pod { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 81; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; border: 3px solid var(--ink); border-radius: 999px; background: var(--cream); color: var(--ink); font: 600 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 1.1em 1.5em; white-space: nowrap; cursor: pointer; box-shadow: 0 5px 0 var(--ink); }
+.spad-pod.widac { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+header .logo svg.odpadlo { visibility: hidden; }
+header .logo svg.wraca { animation: wraca .55s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes wraca { from { transform: translateY(-28px) scale(.5); opacity: 0; } }
+html.w-grze { overflow: hidden; }
+.gra-warstwa { position: fixed; inset: 0; z-index: 70; background: var(--ink); opacity: 0; transition: opacity .25s; }
+.gra-warstwa.widac { opacity: 1; }
+.gra-warstwa iframe { display: block; width: 100%; height: 100%; border: 0; }
+.gra-zamknij { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--cream); color: var(--ink); font: 700 36px/1 var(--teko); padding: 6px 0 0; cursor: pointer; }
+.gra-zamknij:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+@media (max-aspect-ratio: 4/5) { .gra-zamknij { display: none; } }
 </style>
 </head>
 <body>
@@ -237,6 +253,7 @@ body { overflow-x: clip; }
       <a href="#odessij">ODESSIJ</a>
       <a href="#dolacz">Dołącz</a>
       <a href="#kontakt">Kontakt</a>
+      <a href="gra/">Gra</a>
     </nav>
   </div>
 </header>
@@ -538,6 +555,138 @@ body { overflow-x: clip; }
       requestAnimationFrame(petla);
     })(performance.now());
   });
+})();
+</script>
+
+<script>
+// Pokrętło z logo odpada i spada. Kto naciśnie strzałkę albo dotknie, ten gra. Kto nic nie zrobi, temu wraca na miejsce.
+(() => {
+  const logo = document.querySelector("header .logo svg");
+  if (!logo) return;
+  const cichy = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dotyk = matchMedia("(pointer: coarse)").matches;
+  const czytaj = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  const zapisz = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+  let spad = null, warstwa = null, cel = null;
+
+  function wroc() {
+    logo.classList.remove("odpadlo", "wraca");
+    void logo.getBoundingClientRect();
+    logo.classList.add("wraca");
+  }
+
+  function spadnij(odRazu) {
+    if (spad || warstwa) return;
+    const r = logo.getBoundingClientRect();
+    if (cichy || r.bottom < 0 || r.top > innerHeight) { if (odRazu) otworz(); return; }
+    const P = dotyk ? 28 : 12; // większe pole do trafienia palcem
+    const el = document.createElement("button");
+    el.type = "button"; el.className = "spad"; el.setAttribute("aria-label", "Zagraj w grę");
+    el.style.cssText = `width:${r.width + 2 * P}px;height:${r.height + 2 * P}px;padding:${P}px`;
+    el.append(logo.cloneNode(true));
+    el.firstChild.classList.remove("wraca", "odpadlo");
+    const pod = document.createElement("button");
+    pod.type = "button"; pod.className = "spad-pod";
+    pod.textContent = dotyk ? "Dotknij, żeby zagrać" : "Naciśnij ← albo →, żeby zagrać";
+    el.addEventListener("click", otworz); pod.addEventListener("click", otworz);
+    document.body.append(el, pod);
+    logo.classList.remove("wraca"); logo.classList.add("odpadlo");
+    const s = spad = { el, pod, P, x: r.left, y: r.top, x0: r.left, y0: r.top, xc: innerWidth / 2 - r.width / 2, pol: r.width / 2, vy: 0, kat: 0, t: 0, gra: false };
+    let poprz = performance.now();
+    (function krok(teraz) {
+      if (spad !== s) return;
+      const dt = Math.min(0.05, (teraz - poprz) / 1000); poprz = teraz;
+      s.t += dt;
+      if (s.t < 0.55) { // drgnięcie: odrywa się od logo
+        const f = s.t / 0.55;
+        s.kat = Math.sin(s.t * 38) * 9 * (1 - f * 0.3);
+        s.y = s.y0 - Math.sin(f * Math.PI) * 6;
+      } else {
+        if (!s.podpowiedz && !s.gra) { s.podpowiedz = true; pod.classList.add("widac"); }
+        s.vy = Math.min(330, s.vy + 520 * dt);
+        s.y += s.vy * dt;
+        const f = Math.min(1, (s.y - s.y0) / (innerHeight * 0.6));
+        const nx = s.x0 + (s.xc - s.x0) * (1 - (1 - f) * (1 - f));
+        s.kat += (nx - s.x) / s.pol * 57.3; // toczy się w stronę środka
+        s.x = nx;
+      }
+      el.style.transform = `translate(${s.x - P}px, ${s.y - P}px) rotate(${s.kat}deg)`;
+      if (s.y > innerHeight + 10) { koniecSpadania(); return; }
+      requestAnimationFrame(krok);
+    })(poprz);
+    if (odRazu) otworz();
+  }
+
+  function koniecSpadania() {
+    const s = spad; if (!s) return;
+    spad = null; s.el.remove(); s.pod.remove();
+    if (!s.gra) setTimeout(wroc, 450);
+  }
+
+  function otworz() {
+    if (warstwa) return;
+    zapisz("zl-spadlo", "1");
+    if (spad) { spad.gra = true; spad.pod.classList.remove("widac"); }
+    warstwa = document.createElement("div");
+    warstwa.className = "gra-warstwa";
+    const ramka = document.createElement("iframe");
+    ramka.title = "Gra na refleks"; ramka.allow = "autoplay"; ramka.src = "gra/?osadzona";
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "gra-zamknij"; x.textContent = "×"; x.setAttribute("aria-label", "Zamknij grę");
+    x.addEventListener("click", () => zamknij());
+    warstwa.append(ramka, x);
+    document.body.append(warstwa);
+    document.documentElement.classList.add("w-grze");
+    try { history.pushState({ zlGra: 1 }, ""); } catch (e) {}
+    requestAnimationFrame(() => { if (warstwa) warstwa.classList.add("widac"); });
+    ramka.addEventListener("load", () => {
+      try { ramka.contentWindow.focus(); } catch (e) {}
+      setTimeout(() => { koniecSpadania(); logo.classList.remove("odpadlo"); }, 200);
+    });
+  }
+
+  function zamknij(c) {
+    if (!warstwa) return;
+    cel = c || null;
+    if (history.state && history.state.zlGra) history.back(); else schowaj();
+  }
+
+  function schowaj() {
+    const w = warstwa; warstwa = null;
+    w.classList.remove("widac");
+    document.documentElement.classList.remove("w-grze");
+    setTimeout(() => w.remove(), 260);
+    setTimeout(wroc, 150);
+    const c = cel; cel = null;
+    const el = c && document.querySelector(c);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: cichy ? "auto" : "smooth" }), 80);
+  }
+
+  addEventListener("popstate", () => { if (warstwa) schowaj(); });
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data || e.data.zl !== "zamknij") return;
+    zamknij(typeof e.data.cel === "string" && /^#[\w-]+$/.test(e.data.cel) ? e.data.cel : null);
+  });
+  addEventListener("keydown", e => {
+    if (!spad || spad.gra || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) { e.preventDefault(); otworz(); }
+  });
+
+  // kliknięcie pokrętła w logo albo „Gra” w menu: od razu gra
+  logo.addEventListener("click", e => { e.preventDefault(); if (spad) otworz(); else spadnij(true); });
+  const link = document.querySelector('nav a[href="gra/"]');
+  if (link) link.addEventListener("click", e => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); otworz();
+  });
+
+  // raz na wizytę, po 3 sekundach, tylko gdy ktoś jest na górze strony
+  if (!cichy && !czytaj("zl-spadlo")) setTimeout(() => {
+    if (document.hidden || scrollY > 60 || spad || warstwa) return;
+    zapisz("zl-spadlo", "1");
+    spadnij(false);
+  }, 3200);
 })();
 </script>
 

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zero Latencji: gra na refleks</title>
+<meta name="description" content="Pokrętło spada szybem w dół, a Ty omijasz przester, syk i latencję. Darmowa gra na refleks od Zero Latencji.">
+<meta property="og:title" content="Zero Latencji: gra na refleks">
+<meta property="og:description" content="Pokrętło spada, Ty omijasz przester, syk i latencję. Ile metrów dasz radę?">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://kvmixms.github.io/zerolatencji/gra/">
+<meta property="og:image" content="https://kvmixms.github.io/zerolatencji/media/podglad-linku.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Teko"; src: url("../fonts/Teko-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Source Code Pro"; src: url("../fonts/SourceCodePro-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+:root {
+  --orange: #FD6A01; --deep: #B84A00; --ink: #121214; --cream: #F6EBDA;
+  --teko: "Teko", "Arial Narrow", sans-serif;
+  --mono: "Source Code Pro", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  background: var(--ink); color: var(--ink); font: 500 14px/1.5 var(--mono);
+  display: flex; justify-content: center;
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+}
+#szyb { position: relative; width: min(100vw, calc(100dvh * .62)); height: 100dvh; overflow: hidden; background: var(--orange); }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+
+.ekran { position: absolute; inset: 0; display: flex; overflow: auto; padding: 20px 18px; background: rgba(253, 106, 1, .9); text-align: center; }
+.ekran[hidden] { display: none; }
+.tresc { margin: auto; width: 100%; max-width: 330px; display: flex; flex-direction: column; align-items: center; }
+.znak { width: 58px; height: 55px; color: var(--ink); }
+.nadtytul { font: 700 22px/1 var(--teko); text-transform: uppercase; letter-spacing: .06em; margin: 10px 0 0; }
+h1 { font: 700 62px/.82 var(--teko); text-transform: uppercase; margin: 6px 0 12px; padding-top: .1em; }
+.opis { margin: 0 0 16px; font-size: 13px; line-height: 1.45; }
+.pulapki { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; text-align: left; }
+.pulapki li { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; font-size: 12.5px; line-height: 1.4; }
+.pulapki svg { width: 54px; height: 28px; display: block; }
+.pulapki b { font: 700 19px/1 var(--teko); letter-spacing: .03em; display: block; padding-top: .12em; }
+.sterowanie { margin: 0 0 16px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.dotyk { display: none; }
+@media (pointer: coarse) { .dotyk { display: block; } .klawiatura { display: none; } }
+
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 50px; padding: .2em 1.4em 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--ink); color: var(--cream); font: 700 22px/1 var(--teko); text-transform: uppercase; letter-spacing: .06em;
+  text-decoration: none; box-shadow: 0 6px 0 var(--deep); transition: transform .08s, box-shadow .08s;
+}
+.pill:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--deep); }
+.pill:active { transform: translateY(6px); box-shadow: 0 0 0 var(--deep); }
+.pill.obrys { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+.pill.obrys:hover { background: var(--ink); color: var(--cream); transform: none; }
+.pill:focus-visible, .maly:focus-visible, .powrot:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.duzy { min-height: 58px; font-size: 30px; padding: .2em 1.6em 0; }
+.maly { margin-top: 18px; background: none; border: 0; color: var(--ink); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; padding: 8px; }
+.powrot { color: var(--ink); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; padding: 8px; }
+.powrot:hover, .maly:hover { text-decoration: underline; }
+.powrot.gora { margin-bottom: 6px; }
+
+.powod { font: 700 84px/.8 var(--teko); margin: 0; padding-top: .1em; }
+.powod-opis { margin: 6px 0 14px; font-size: 13px; }
+.wynik { font: 700 58px/.9 var(--teko); margin: 0; padding-top: .1em; }
+.rekord { margin: 2px 0 18px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.rekord.nowy { font: 700 22px/1 var(--teko); letter-spacing: .06em; }
+.przyciski { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.reklama { margin-top: 26px; padding: 16px 16px 20px; width: 100%; background: var(--ink); color: var(--cream); border-radius: 14px; }
+.reklama p { margin: 0 0 12px; font-size: 13px; line-height: 1.45; }
+.reklama .pill { background: var(--orange); color: var(--ink); box-shadow: 0 6px 0 var(--deep); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pokretlo" viewBox="-320 -345 640 605">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path stroke-width="12" d="M122.6-240.6L136.2-267.3M218.4-158.7L242.7-176.3M266.7-42.2L296.3-46.9M256.8 83.4L285.3 92.7M-122.6-240.6L-136.2-267.3M-218.4-158.7L-242.7-176.3M-266.7-42.2L-296.3-46.9M-256.8 83.4L-285.3 92.7"/>
+      <path stroke-width="16" d="M181 181L224.9 224.9M-181 181L-224.9 224.9"/>
+    </g>
+    <path fill="currentColor" fill-rule="evenodd" d="M-26-321a16 16 0 0 1 16-16h20a16 16 0 0 1 16 16v46a16 16 0 0 1-16 16h-20a16 16 0 0 1-16-16zM-9-315a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z"/>
+    <circle cy="14" r="237" fill="#B84A00"/>
+    <circle r="237" fill="#121214"/>
+    <circle r="207" fill="none" stroke-width="4" stroke="rgba(246,235,218,.09)"/>
+    <rect x="-20" y="-223" width="40" height="143" rx="20" fill="#F6EBDA"/>
+  </symbol>
+</svg>
+
+<div id="szyb">
+  <canvas id="gra" tabindex="-1" aria-label="Gra: pokrętło spada szybem, a Ty omijasz pułapki"></canvas>
+
+  <section class="ekran" id="ekran-start">
+    <div class="tresc">
+      <a class="powrot gora" href="../">← Zero Latencji</a>
+      <svg class="znak" viewBox="0 0 640 605" aria-hidden="true"><use href="#pokretlo" width="640" height="605"/></svg>
+      <p class="nadtytul">Zero Latencji</p>
+      <h1>Gra na refleks</h1>
+      <p class="opis">Pokrętło samo spada w dół szybu. Ty tylko skręcasz w lewo i w prawo.</p>
+      <ul class="pulapki">
+        <li>
+          <svg viewBox="0 0 54 28" aria-hidden="true"><path fill="#121214" d="M0 11h54v10H0zM1 11l4-6 4 6zM11 11l4-6 4 6zM21 11l4-6 4 6zM31 11l4-6 4 6zM41 11l4-6 4 6z"/><text x="27" y="19.4" text-anchor="middle" font-family="Teko, sans-serif" font-weight="700" font-size="10" fill="#FF3B30">CLIP</text></svg>
+          <span><b>CLIP</b>Kolce przesteru. Przeleć przez szczelinę.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 54 28" aria-hidden="true"><polyline fill="none" stroke="#121214" stroke-width="2.4" stroke-linejoin="round" points="2,15 6,12 10,19 14,8 18,23 22,5 26,25 30,5 34,23 38,8 42,19 46,12 50,15"/></svg>
+          <span><b>SSS</b>Syk lata na boki. Złap ODESSIJ, a go zetniesz.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 54 28" aria-hidden="true"><defs><pattern id="paski" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.5" height="7" fill="rgba(18,18,20,.22)"/></pattern></defs><rect x="0" y="4" width="54" height="20" fill="url(#paski)"/><path d="M0 4h54M0 24h54" stroke="#121214" stroke-width="2" stroke-dasharray="5 4"/></svg>
+          <span><b>Latencja</b>W pasie w paski sterowanie spóźnia się o 200&nbsp;ms.</span>
+        </li>
+      </ul>
+      <p class="sterowanie klawiatura">Strzałki ← → albo A i D</p>
+      <p class="sterowanie dotyk">Trzymaj palec po lewej albo prawej stronie</p>
+      <button class="pill duzy" type="button" id="graj">Graj</button>
+      <button class="maly dzwiek" type="button">Dźwięk: włączony</button>
+    </div>
+  </section>
+
+  <section class="ekran" id="ekran-koniec" hidden>
+    <div class="tresc">
+      <p class="powod" id="powod">CLIP!</p>
+      <p class="powod-opis" id="powod-opis">Przester na kolcach.</p>
+      <p class="wynik"><span id="wynik">0</span> m</p>
+      <p class="rekord" id="rekord-info">Rekord: 0 m</p>
+      <div class="przyciski">
+        <button class="pill duzy" type="button" id="jeszcze">Jeszcze raz</button>
+        <button class="pill obrys" type="button" id="pochwal">Pochwal się wynikiem</button>
+      </div>
+      <div class="reklama">
+        <p>Nagrywasz? Zrobię Ci miks bez przesteru i syku.</p>
+        <a class="pill" href="../#uslugi">Miks od 150 zł</a>
+      </div>
+      <button class="maly dzwiek" type="button">Dźwięk: włączony</button>
+      <a class="powrot" href="../">← Strona Zero Latencji</a>
+    </div>
+  </section>
+
+  <section class="ekran" id="ekran-pauza" hidden>
+    <div class="tresc">
+      <p class="powod">Pauza</p>
+      <p class="powod-opis">Gra czeka na Ciebie.</p>
+      <button class="pill duzy" type="button" id="dalej">Graj dalej</button>
+      <a class="powrot" href="../">← Strona Zero Latencji</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- stałe ----------
+  const W = 360;                 // szerokość świata w jednostkach gry
+  const SCIANA = 6, R = 13;      // grubość ścian szybu, promień pokrętła
+  const MM = 40;                 // jednostek na metr
+  const OPOZNIENIE = 0.2;        // latencja w strefie, sekundy
+  const K = { or: '#FD6A01', deep: '#B84A00', ink: '#121214', cream: '#F6EBDA', led: '#FF3B30' };
+  const TEKO = '"Teko", "Arial Narrow", sans-serif';
+  const MONO = '"Source Code Pro", ui-monospace, Menlo, monospace';
+
+  const szyb = document.getElementById('szyb');
+  const cv = document.getElementById('gra');
+  const ctx = cv.getContext('2d');
+  const ekrany = {
+    start: document.getElementById('ekran-start'),
+    koniec: document.getElementById('ekran-koniec'),
+    pauza: document.getElementById('ekran-pauza'),
+  };
+
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const los = (a, b) => a + Math.random() * (b - a);
+
+  // ---------- pamięć w przeglądarce (może nie działać, wtedy gramy bez niej) ----------
+  function czytaj(klucz, domyslnie) { try { const v = localStorage.getItem(klucz); return v === null ? domyslnie : v; } catch (e) { return domyslnie; } }
+  function zapisz(klucz, wartosc) { try { localStorage.setItem(klucz, String(wartosc)); } catch (e) {} }
+
+  // ---------- rozmiar ----------
+  let H = 600, PY = 160, skala = 1, dpr = 1;
+  function rozmiar() {
+    const r = szyb.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    skala = r.width / W;
+    H = r.height / skala;
+    PY = Math.round(H * 0.27);
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+  }
+  window.addEventListener('resize', rozmiar);
+  rozmiar();
+
+  // ---------- dźwięk (syntezowany, bez plików) ----------
+  let ac = null, dzwiek = czytaj('zl-gra-dzwiek', '1') === '1';
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === 'suspended') ac.resume();
+  }
+  // Safari i Chrome budzą dźwięk dopiero po dotyku albo klawiszu w tym dokumencie
+  const obudz = () => { if (ac && ac.state === 'suspended') ac.resume(); };
+  window.addEventListener('pointerdown', obudz, true);
+  window.addEventListener('keydown', obudz, true);
+  function ton(f1, f2, dur, typ = 'triangle', gl = 0.12, opoz = 0) {
+    if (!ac || !dzwiek) return;
+    const t = ac.currentTime + opoz;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = typ;
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(gl, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function szum(dur, hp, gl) {
+    if (!ac || !dzwiek) return;
+    const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+    s.buffer = buf; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(gl, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(ac.destination); s.start(t);
+  }
+  function przester() {
+    if (!ac || !dzwiek) return;
+    const t = ac.currentTime, o = ac.createOscillator(), ws = ac.createWaveShaper(), g = ac.createGain();
+    const krzywa = new Float32Array(256);
+    for (let i = 0; i < 256; i++) { const x = i / 128 - 1; krzywa[i] = clamp(x * 12, -1, 1); }
+    ws.curve = krzywa;
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.45);
+    g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(ws).connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.52);
+    szum(0.25, 900, 0.08);
+  }
+  function odswiezDzwiek() {
+    document.querySelectorAll('.dzwiek').forEach(b => { b.textContent = 'Dźwięk: ' + (dzwiek ? 'włączony' : 'wyłączony'); });
+  }
+  document.querySelectorAll('.dzwiek').forEach(b => b.addEventListener('click', () => {
+    dzwiek = !dzwiek; zapisz('zl-gra-dzwiek', dzwiek ? '1' : '0'); odswiezDzwiek(); audio(); ton(520, 780, 0.1);
+  }));
+  odswiezDzwiek();
+
+  // ---------- sterowanie ----------
+  let klawL = false, klawP = false;
+  const palce = new Map(); // pointerId -> 'L' | 'P'
+  function strona(e) { const r = szyb.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? 'L' : 'P'; }
+  // ?demo: gra sama gra (do testów i nagrywania filmów), ?od=200: start od 200 m
+  const parametry = new URLSearchParams(location.search);
+  const DEMO = parametry.has('demo');
+  const OSADZONA = parametry.has('osadzona') && window.parent !== window; // gra otwarta nad stroną główną
+  const OD = Math.max(0, parseInt(parametry.get('od') || '0', 10) || 0);
+  function autopilot() {
+    const ahead = obiekty.filter(o => o.wy + (o.typ === 'clip' ? o.h + 6 : 0) - cam > PY - R).sort((a, b) => a.wy - b.wy);
+    const bar = ahead.find(o => o.typ === 'clip');
+    if (!bar) return 0;
+    let cel = szczelinaX(bar);
+    const doBar = bar.wy - cam;
+    const pick = ahead.find(o => o.typ === 'odessij' && !o.wziete && o.wy - cam < doBar);
+    if (pick && !tarcza) cel = pick.x;
+    const syk = ahead.find(o => o.typ === 'sss' && !o.sciete && o.wy - cam < doBar && o.wy - cam - PY < 120);
+    if (syk && !tarcza) {
+      const sx = syk.x + syk.w / 2;
+      if (Math.abs(sx - px) < syk.w / 2 + R + 14) cel = sx > px ? syk.x - R - 18 : syk.x + syk.w + R + 18;
+    }
+    const pwy = cam + PY;
+    const lat = obiekty.some(o => o.typ === 'lat' && pwy >= o.wy - 60 && pwy <= o.wy + o.h);
+    const roz = cel - (lat ? px + vx * OPOZNIENIE : px);
+    if (Math.abs(roz) < 4) return 0;
+    const hamowanie = (vx * vx) / (2 * 3200);
+    if (Math.sign(vx) === Math.sign(roz) && hamowanie >= Math.abs(roz)) return 0;
+    return Math.sign(roz);
+  }
+  function kierunek() {
+    if (DEMO) return autopilot();
+    let l = klawL, p = klawP;
+    for (const s of palce.values()) { if (s === 'L') l = true; else p = true; }
+    return (p ? 1 : 0) - (l ? 1 : 0);
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (stan !== 'gra') return;
+    e.preventDefault();
+    palce.set(e.pointerId, strona(e));
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', e => { if (palce.has(e.pointerId)) palce.set(e.pointerId, strona(e)); });
+  const pusc = e => palce.delete(e.pointerId);
+  window.addEventListener('pointerup', pusc);
+  window.addEventListener('pointercancel', pusc);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  window.addEventListener('keydown', e => {
+    const k = e.code;
+    if (k === 'ArrowLeft' || k === 'KeyA') { klawL = true; e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'KeyD') { klawP = true; e.preventDefault(); }
+    else if (k === 'Space' || k === 'Enter') {
+      if (stan === 'start') { e.preventDefault(); start(); }
+      else if (stan === 'koniec' && performance.now() - koniecOd > 450) { e.preventDefault(); start(); }
+      else if (stan === 'pauza') { e.preventDefault(); wznow(); }
+      else if (stan === 'gra') e.preventDefault();
+    }
+    else if (k === 'Escape' || k === 'KeyP') { if (stan === 'gra') pauza(); else if (stan === 'pauza') wznow(); }
+    else if (k === 'KeyM') { dzwiek = !dzwiek; zapisz('zl-gra-dzwiek', dzwiek ? '1' : '0'); odswiezDzwiek(); }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') klawL = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') klawP = false;
+  });
+  window.addEventListener('blur', () => { klawL = klawP = false; palce.clear(); if (stan === 'gra' && !DEMO) pauza(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && stan === 'gra') pauza(); });
+
+  // ---------- stan gry ----------
+  let stan = 'start';            // start | gra | smierc | koniec | pauza
+  let czas = 0, cam = 0, start0 = 0, v = 0;
+  let px = W / 2, vx = 0, kat = 0, tarcza = false, bylaLat = false;
+  let obiekty = [], czastki = [], napisy = [], historia = [];
+  let nastepnyWY = 0, ostatniaSzczelina = W / 2, licznik = 0, strefaDo = -1e9, nastepnaSetka = 100;
+  let wstrzas = 0, blysk = 0, koniecOd = 0;
+  let rekord = parseInt(czytaj('zl-gra-rekord', '0'), 10) || 0;
+
+  const metry = () => Math.max(0, Math.floor((cam - start0) / MM));
+  const predkosc = m => Math.min(460, 150 + m * 0.9);
+  const trudnosc = m => clamp(m / 350, 0, 1);
+  const vxMax = vv => 250 + 0.35 * vv;
+  const odstep = m => lerp(250, 185, trudnosc(m));
+  const szczelinaX = o => o.ruch ? o.gx + o.ruch * Math.sin(o.faza + czas * o.w) : o.gx;
+
+  function pokaz(nazwa) { for (const n in ekrany) ekrany[n].hidden = n !== nazwa; }
+
+  function start() {
+    if (stan === 'gra' || stan === 'smierc') return;
+    audio();
+    stan = 'gra'; pokaz(null);
+    czas = 0; start0 = cam - OD * MM; v = predkosc(OD);
+    px = W / 2; vx = 0; kat = 0; tarcza = false; bylaLat = false;
+    obiekty = []; czastki = []; napisy = []; historia = []; palce.clear();
+    nastepnyWY = cam + PY + H * 0.85; ostatniaSzczelina = W / 2; licznik = 0; strefaDo = -1e9; nastepnaSetka = (Math.floor(OD / 100) + 1) * 100;
+    wstrzas = 0; blysk = 0;
+    cv.focus({ preventScroll: true });
+    ton(330, 660, 0.14);
+  }
+  function pauza() { stan = 'pauza'; pokaz('pauza'); document.getElementById('dalej').focus({ preventScroll: true }); }
+  function wznow() { klawL = klawP = false; palce.clear(); stan = 'gra'; pokaz(null); audio(); cv.focus({ preventScroll: true }); }
+
+  function koniec(powod) {
+    stan = 'smierc';
+    wstrzas = 0.4; blysk = 1;
+    przester();
+    if (navigator.vibrate) { try { navigator.vibrate(70); } catch (e) {} }
+    for (let i = 0; i < 18; i++) {
+      const a = los(0, Math.PI * 2), s = los(120, 380);
+      czastki.push({ x: px, y: PY, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: los(2, 5), kol: i % 3 ? K.ink : K.cream, zycie: los(0.6, 1.1), t: 0, obr: los(-8, 8) });
+    }
+    const wynik = metry(), nowy = wynik > rekord;
+    if (nowy) { rekord = wynik; zapisz('zl-gra-rekord', rekord); }
+    setTimeout(() => pokazKoniec(powod, wynik, nowy), 700);
+  }
+
+  const POWODY = {
+    clip: ['CLIP!', 'Przester na kolcach.'],
+    sss: ['SSS!', 'Syk Cię dopadł.'],
+  };
+  let ostatniWynik = 0;
+  function pokazKoniec(powod, wynik, nowy) {
+    ostatniWynik = wynik;
+    document.getElementById('powod').textContent = POWODY[powod][0];
+    document.getElementById('powod-opis').textContent = POWODY[powod][1];
+    document.getElementById('wynik').textContent = wynik;
+    const ri = document.getElementById('rekord-info');
+    ri.textContent = nowy && wynik > 0 ? 'Nowy rekord!' : 'Rekord: ' + rekord + ' m';
+    ri.classList.toggle('nowy', nowy && wynik > 0);
+    document.getElementById('pochwal').textContent = 'Pochwal się wynikiem';
+    stan = 'koniec'; koniecOd = performance.now();
+    pokaz('koniec');
+    if (DEMO) { setTimeout(start, 1500); return; }
+    document.getElementById('jeszcze').focus({ preventScroll: true });
+  }
+
+  document.getElementById('graj').addEventListener('click', start);
+  document.getElementById('jeszcze').addEventListener('click', start);
+  document.getElementById('dalej').addEventListener('click', wznow);
+  document.getElementById('pochwal').addEventListener('click', async () => {
+    const btn = document.getElementById('pochwal');
+    const url = location.origin + location.pathname;
+    const tekst = 'Mam ' + ostatniWynik + ' m w grze na refleks od Zero Latencji. Pobijesz?';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Zero Latencji: gra na refleks', text: tekst, url }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(tekst + ' ' + url); btn.textContent = 'Skopiowane, wklej znajomym'; }
+    catch (e) { btn.textContent = url; }
+  });
+
+  // ---------- sterowanie z opóźnieniem (strefa latencji) ----------
+  function zapiszWejscie() {
+    const k = kierunek();
+    if (!historia.length || historia[historia.length - 1].k !== k) historia.push({ t: czas, k });
+    while (historia.length > 1 && historia[1].t <= czas - 1) historia.shift();
+  }
+  function kierunekZ(t) {
+    for (let i = historia.length - 1; i >= 0; i--) if (historia[i].t <= t) return historia[i].k;
+    return 0;
+  }
+
+  // ---------- przeszkody ----------
+  function dodajPrzeszkody() {
+    while (nastepnyWY < cam + H + 80) {
+      const wy = nastepnyWY;
+      const m = (wy - start0) / MM, d = trudnosc(m), vv = predkosc(m);
+      let s = odstep(m);
+
+      if (m > 35 && wy > strefaDo + s * 4 && Math.random() < 0.2) {
+        const h = s * 2.4;
+        obiekty.push({ typ: 'lat', wy: wy - s * 0.5, h });
+        strefaDo = wy - s * 0.5 + h;
+      }
+      const wStrefie = wy <= strefaDo + s * 0.5;
+      if (wStrefie) s *= 1.2;
+      const gw = lerp(132, 80, d) + (wStrefie ? 26 : 0);
+
+      const ruch = (!wStrefie && d > 0.3 && Math.random() < 0.2 + d * 0.3) ? los(18, 40) : 0;
+      let maxPrz = 0.72 * vxMax(vv) * Math.max(0.1, s / vv - (wStrefie ? OPOZNIENIE : 0)) - ruch;
+      maxPrz = Math.max(24, maxPrz);
+      const lo = SCIANA + gw / 2 + ruch + 8, hi = W - SCIANA - gw / 2 - ruch - 8;
+      const zn = Math.random() < 0.5 ? -1 : 1, przes = los(0.3, 1) * maxPrz;
+      let gx = ostatniaSzczelina + zn * przes;
+      if (gx < lo || gx > hi) gx = ostatniaSzczelina - zn * przes;
+      gx = clamp(gx, lo, hi);
+      obiekty.push({ typ: 'clip', wy, h: 16, gx, gw, ruch, w: los(1.1, 2), faza: los(0, 6.28) });
+
+      const srodek = wy + s / 2;
+      if (licznik > 2) {
+        const jestOdessij = obiekty.some(o => o.typ === 'odessij' && !o.wziete);
+        if (!tarcza && !jestOdessij && Math.random() < 0.16) {
+          obiekty.push({ typ: 'odessij', wy: srodek, x: clamp(gx + los(-50, 50), 34, W - 34) });
+        } else if (m > 12 && Math.random() < 0.25 + d * 0.35) {
+          const w = 58;
+          obiekty.push({ typ: 'sss', wy: srodek - 10, x: los(SCIANA + 6, W - SCIANA - 6 - w), w, h: 22,
+            vx: (Math.random() < 0.5 ? -1 : 1) * lerp(50, 125, clamp(d + Math.random() * 0.3, 0, 1)) });
+        }
+      }
+      ostatniaSzczelina = gx; licznik++; nastepnyWY += s;
+    }
+  }
+
+  function koloProst(cx, cy, r, x, y, w, h) {
+    if (w <= 0) return false;
+    const nx = clamp(cx, x, x + w), ny = clamp(cy, y, y + h);
+    return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r;
+  }
+
+  function napis(tekst, x, y, rozm = 26, kol = K.ink) { napisy.push({ tekst, x, y, rozm, kol, t: 0, zycie: 0.9 }); }
+
+  // ---------- aktualizacja ----------
+  function aktualizuj(dt) {
+    czas += dt;
+    const m = (cam - start0) / MM;
+    v = predkosc(m);
+    cam += v * dt;
+
+    zapiszWejscie();
+    const pwy = cam + PY;
+    const lat = obiekty.some(o => o.typ === 'lat' && pwy >= o.wy && pwy <= o.wy + o.h);
+    if (lat && !bylaLat) ton(260, 170, 0.22, 'square', 0.04);
+    bylaLat = lat;
+
+    const k = kierunekZ(lat ? czas - OPOZNIENIE : czas);
+    const vm = vxMax(v);
+    if (k) {
+      vx += k * (Math.sign(vx) === -k ? 5200 : 2600) * dt;
+    } else {
+      const f = 3200 * dt;
+      vx = Math.abs(vx) <= f ? 0 : vx - Math.sign(vx) * f;
+    }
+    vx = clamp(vx, -vm, vm);
+    px += vx * dt;
+    if (px < SCIANA + R) { px = SCIANA + R; vx = 0; }
+    if (px > W - SCIANA - R) { px = W - SCIANA - R; vx = 0; }
+    kat += (vx * dt) / R;
+
+    for (const o of obiekty) {
+      if (o.typ === 'sss' && !o.sciete) {
+        o.x += o.vx * dt;
+        if (o.x < SCIANA + 4) { o.x = SCIANA + 4; o.vx = Math.abs(o.vx); }
+        if (o.x + o.w > W - SCIANA - 4) { o.x = W - SCIANA - 4 - o.w; o.vx = -Math.abs(o.vx); }
+      }
+    }
+
+    for (const o of obiekty) {
+      const sy = o.wy - cam;
+      if (o.typ === 'clip') {
+        if (Math.abs(sy + o.h / 2 - PY) > R + o.h) continue;
+        const g = szczelinaX(o), l = g - o.gw / 2, p = g + o.gw / 2;
+        if (koloProst(px, PY, R * 0.85, 0, sy - 3, l, o.h + 6) || koloProst(px, PY, R * 0.85, p, sy - 3, W - p, o.h + 6)) { koniec('clip'); return; }
+      } else if (o.typ === 'sss' && !o.sciete) {
+        if (koloProst(px, PY, R * 0.8, o.x + 4, sy + 3, o.w - 8, o.h - 6)) {
+          if (tarcza) {
+            tarcza = false; o.sciete = true; o.tc = czas;
+            szum(0.18, 5000, 0.07); ton(880, 440, 0.12, 'triangle', 0.08);
+            napis('ŚCIĘTE!', o.x + o.w / 2, sy - 6, 24);
+          } else { koniec('sss'); return; }
+        }
+      } else if (o.typ === 'odessij' && !o.wziete) {
+        if (Math.hypot(px - o.x, PY - sy) < R + 13) {
+          o.wziete = true; tarcza = true;
+          ton(660, 990, 0.1); ton(990, 1320, 0.12, 'triangle', 0.1, 0.09);
+          napis('ODESSIJ!', o.x, sy - 16, 24);
+          czastki.push({ krag: true, x: o.x, y: sy, t: 0, zycie: 0.45 });
+        }
+      }
+    }
+
+    obiekty = obiekty.filter(o => o.wy + (o.h || 30) - cam > -120);
+    dodajPrzeszkody();
+
+    if (m >= nastepnaSetka) {
+      napis(nastepnaSetka + ' m', W / 2, PY + 90, 44);
+      ton(520, 780, 0.12); ton(780, 1040, 0.14, 'triangle', 0.1, 0.1);
+      nastepnaSetka += 100;
+    }
+  }
+
+  function aktualizujEfekty(dt) {
+    for (const c of czastki) {
+      c.t += dt;
+      if (!c.krag) { c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; }
+    }
+    czastki = czastki.filter(c => c.t < c.zycie);
+    for (const n of napisy) { n.t += dt; n.y -= 34 * dt; }
+    napisy = napisy.filter(n => n.t < n.zycie);
+    wstrzas = Math.max(0, wstrzas - dt);
+    blysk = Math.max(0, blysk - dt * 2.5);
+  }
+
+  // ---------- rysowanie ----------
+  function zaokr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function kolo(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+  function pigulka(tekst, x, y, rozm, tlo, kol, font = TEKO) {
+    ctx.font = '700 ' + rozm + 'px ' + font;
+    const w = ctx.measureText(tekst).width + rozm * 0.9, h = rozm * 1.15;
+    ctx.fillStyle = tlo; zaokr(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = kol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tekst, x, y + rozm * 0.08);
+  }
+
+  function rysujPokretlo(x, y, r, a, korpus = K.ink, wsk = K.cream) {
+    ctx.fillStyle = K.deep; kolo(x, y + r * 0.07, r); ctx.fill();
+    ctx.fillStyle = korpus; kolo(x, y, r); ctx.fill();
+    ctx.strokeStyle = korpus === K.ink ? 'rgba(246,235,218,.12)' : 'rgba(18,18,20,.12)';
+    ctx.lineWidth = Math.max(1, r * 0.03); kolo(x, y, r * 0.87); ctx.stroke();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillStyle = wsk; zaokr(-r * 0.09, -r * 0.94, r * 0.18, r * 0.6, r * 0.09); ctx.fill();
+    ctx.restore();
+  }
+
+  function rysujTlo() {
+    ctx.fillStyle = K.or; ctx.fillRect(-30, -30, W + 60, H + 60);
+    const kr = 30, off = -(cam % kr);
+    ctx.strokeStyle = 'rgba(0,0,0,.06)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let x = 0; x <= W; x += kr) { ctx.moveTo(x, -30); ctx.lineTo(x, H + 30); }
+    for (let y = off - kr; y <= H + kr; y += kr) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+  }
+
+  function rysujSciany() {
+    ctx.fillStyle = K.ink;
+    ctx.fillRect(-30, -30, SCIANA + 30, H + 60);
+    ctx.fillRect(W - SCIANA, -30, SCIANA + 30, H + 60);
+    const kr = 30, off = -(cam % kr);
+    ctx.strokeStyle = K.ink; ctx.lineCap = 'round'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let y = off - kr; y <= H + kr; y += kr) {
+      const dlugi = Math.round((cam + y) / kr) % 5 === 0, d = dlugi ? 10 : 5;
+      ctx.moveTo(SCIANA, y); ctx.lineTo(SCIANA + d, y);
+      ctx.moveTo(W - SCIANA, y); ctx.lineTo(W - SCIANA - d, y);
+    }
+    ctx.stroke();
+  }
+
+  function rysujStrefe(o, sy) {
+    if (sy > H + 10 || sy + o.h < -10) return;
+    const x = SCIANA, w = W - 2 * SCIANA;
+    ctx.fillStyle = 'rgba(18,18,20,.07)'; ctx.fillRect(x, sy, w, o.h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, sy, w, o.h); ctx.clip();
+    ctx.strokeStyle = 'rgba(18,18,20,.10)'; ctx.lineWidth = 9; ctx.beginPath();
+    const przes = (czas * 40) % 26;
+    for (let xx = -o.h - 26 + przes; xx < W + 26; xx += 26) { ctx.moveTo(xx, sy + o.h); ctx.lineTo(xx + o.h, sy); }
+    ctx.stroke(); ctx.restore();
+    ctx.setLineDash([8, 6]); ctx.strokeStyle = K.ink; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(x, sy); ctx.lineTo(x + w, sy); ctx.moveTo(x, sy + o.h); ctx.lineTo(x + w, sy + o.h); ctx.stroke();
+    ctx.setLineDash([]);
+    pigulka('LATENCJA +200 ms', W / 2, sy, 17, K.ink, K.cream);
+  }
+
+  function rysujClip(o, sy) {
+    if (sy > H + 20 || sy < -40) return;
+    const g = szczelinaX(o), l = g - o.gw / 2, p = g + o.gw / 2;
+    const odcinki = [[SCIANA - 2, l], [p, W - SCIANA + 2]];
+    for (const [a, b] of odcinki) {
+      if (b - a < 2) continue;
+      ctx.fillStyle = K.ink;
+      zaokr(a, sy, b - a, o.h, 4); ctx.fill();
+      ctx.beginPath();
+      for (let x = a + 3; x + 9 <= b - 2; x += 11) {
+        ctx.moveTo(x, sy + 1); ctx.lineTo(x + 4.5, sy - 6); ctx.lineTo(x + 9, sy + 1);
+        ctx.moveTo(x, sy + o.h - 1); ctx.lineTo(x + 4.5, sy + o.h + 4); ctx.lineTo(x + 9, sy + o.h - 1);
+      }
+      ctx.fill();
+      if (b - a > 52) {
+        ctx.save();
+        ctx.font = '700 15px ' + TEKO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = K.led; ctx.shadowColor = K.led; ctx.shadowBlur = 7;
+        ctx.fillText('CLIP', (a + b) / 2, sy + o.h / 2 + 1.5);
+        ctx.restore();
+      }
+    }
+  }
+
+  function rysujSss(o, sy) {
+    if (sy > H + 30 || sy < -40) return;
+    let k = 1;
+    if (o.sciete) { k = 1 - (czas - o.tc) / 0.35; if (k <= 0) return; }
+    const n = 16, cy = sy + o.h / 2;
+    ctx.save(); ctx.globalAlpha = k;
+    ctx.strokeStyle = K.ink; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const x = o.x + (i * o.w) / n, env = Math.sin((Math.PI * i) / n);
+      const a = (o.h / 2) * env * (i % 2 ? 1 : -1) * (0.55 + 0.45 * Math.abs(Math.sin(czas * 23 + i * 1.7))) * k;
+      i ? ctx.lineTo(x, cy + a) : ctx.moveTo(x, cy + a);
+    }
+    ctx.stroke();
+    pigulka('SSS', o.x + o.w / 2, sy - 9, 14, K.ink, K.cream);
+    ctx.restore();
+  }
+
+  function rysujOdessij(o, sy) {
+    if (o.wziete || sy > H + 30 || sy < -40) return;
+    const bob = Math.sin(czas * 4 + o.wy * 0.01) * 3, y = sy + bob;
+    ctx.strokeStyle = 'rgba(246,235,218,.85)'; ctx.lineWidth = 2;
+    kolo(o.x, y, 16 + Math.sin(czas * 6) * 2); ctx.stroke();
+    rysujPokretlo(o.x, y, 11, czas * 2.5, K.cream, K.ink);
+    ctx.font = '700 9px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = K.ink;
+    ctx.fillText('ODESSIJ', o.x, y + 20);
+  }
+
+  function rysujGracza() {
+    if (stan === 'smierc' || stan === 'koniec') return;
+    if (tarcza) {
+      ctx.save(); ctx.translate(px, PY); ctx.rotate(czas * 3);
+      ctx.strokeStyle = K.cream; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+      kolo(0, 0, R + 6); ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
+    }
+    rysujPokretlo(px, PY, R, kat);
+  }
+
+  function rysujHud() {
+    if (stan === 'start') return;
+    ctx.lineJoin = 'round';
+    ctx.font = '700 40px ' + TEKO; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const t = metry() + ' m';
+    ctx.strokeStyle = K.or; ctx.lineWidth = 6; ctx.strokeText(t, 18, 48);
+    ctx.fillStyle = K.ink; ctx.fillText(t, 18, 48);
+    ctx.font = '500 10px ' + MONO; ctx.textAlign = 'right';
+    const rt = 'REKORD ' + rekord + ' m';
+    ctx.lineWidth = 4; ctx.strokeText(rt, W - 18, 30); ctx.fillText(rt, W - 18, 30);
+    if (tarcza) pigulka('ODESSIJ GOTOWY', 18 + 52, 66, 13, K.ink, K.cream);
+    if (bylaLat && stan === 'gra' && Math.floor(czas * 4) % 2 === 0) pigulka('OPÓŹNIENIE +200 ms', W / 2, PY + 46, 15, K.ink, K.led);
+  }
+
+  function rysuj() {
+    ctx.setTransform(dpr * skala, 0, 0, dpr * skala, 0, 0);
+    ctx.save();
+    if (wstrzas > 0) ctx.translate((Math.random() - 0.5) * 14 * wstrzas, (Math.random() - 0.5) * 14 * wstrzas);
+    rysujTlo();
+    for (const o of obiekty) if (o.typ === 'lat') rysujStrefe(o, o.wy - cam);
+    rysujSciany();
+    for (const o of obiekty) {
+      const sy = o.wy - cam;
+      if (o.typ === 'clip') rysujClip(o, sy);
+      else if (o.typ === 'sss') rysujSss(o, sy);
+      else if (o.typ === 'odessij') rysujOdessij(o, sy);
+    }
+    rysujGracza();
+    for (const c of czastki) {
+      const a = 1 - c.t / c.zycie;
+      if (c.krag) {
+        ctx.strokeStyle = 'rgba(246,235,218,' + a + ')'; ctx.lineWidth = 3;
+        kolo(c.x, c.y, 14 + c.t * 120); ctx.stroke();
+      } else {
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(c.x, c.y); ctx.rotate(c.t * c.obr);
+        ctx.fillStyle = c.kol; ctx.fillRect(-c.r, -c.r, c.r * 2, c.r * 2); ctx.restore();
+      }
+    }
+    for (const n of napisy) {
+      ctx.save(); ctx.globalAlpha = 1 - n.t / n.zycie;
+      ctx.font = '700 ' + n.rozm + 'px ' + TEKO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round'; ctx.strokeStyle = K.or; ctx.lineWidth = 5; ctx.strokeText(n.tekst, n.x, n.y);
+      ctx.fillStyle = n.kol; ctx.fillText(n.tekst, n.x, n.y);
+      ctx.restore();
+    }
+    ctx.restore();
+    rysujHud();
+    if (blysk > 0) { ctx.fillStyle = 'rgba(246,235,218,' + blysk * 0.55 + ')'; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // ---------- pętla ----------
+  let ostatni = 0;
+  function petla(ts) {
+    const dt = ostatni ? Math.min(1 / 30, (ts - ostatni) / 1000) : 0;
+    ostatni = ts;
+    if (stan === 'gra') aktualizuj(dt);
+    else if (stan === 'start') cam += 60 * dt;
+    if (stan !== 'pauza') aktualizujEfekty(dt);
+    rysuj();
+    requestAnimationFrame(petla);
+  }
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('700 40px "Teko"'), document.fonts.load('500 10px "Source Code Pro"')]).catch(() => {});
+  }
+  requestAnimationFrame(petla);
+  if (OSADZONA) {
+    // linki „wróć na stronę” zamykają grę zamiast ładować stronę w ramce
+    document.querySelectorAll('a[href^="../"]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      parent.postMessage({ zl: 'zamknij', cel: new URL(a.href).hash }, location.origin);
+    }));
+    setTimeout(start, 120);
+  } else document.getElementById('graj').focus({ preventScroll: true });
+  if (DEMO) { window.__gra = () => ({ stan, m: metry(), rekord, v: Math.round(v), powod: document.getElementById('powod').textContent }); setTimeout(start, 600); }
+})();
+</script>
+</body>
+</html>
