@@ -127,20 +127,55 @@ h2 { font-size: clamp(60px, 8vw, 116px); margin-bottom: 34px; }
 .darmo .pill { margin: 8px 0 22px; }
 .specyfikacja { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; margin: 0; }
 .licznik { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; margin: -6px 0 20px; }
-/* po kliknięciu „Pobierz”: instalacja jedną linijką w Terminalu */
+/* po kliknięciu „Pobierz”: podziękowanie, instrukcja jest w ZIP-ie */
 .instalacja { background: var(--ink); color: var(--cream); border-radius: 18px; padding: 24px; margin: 0 0 22px; }
 .instalacja h4 { font: 700 38px/.9 var(--teko); text-transform: uppercase; margin: 0 0 12px; color: var(--orange); }
-.instalacja ol { margin: 0 0 12px; padding-left: 1.3em; }
-.instalacja li, .instalacja p { font-size: 14px; line-height: 1.6; }
-.komenda { display: flex; gap: 12px; align-items: flex-start; background: #000; border-radius: 12px; padding: 14px; margin: 0 0 14px; }
-.komenda code { flex: 1; font: 500 12px/1.55 var(--mono); color: var(--cream); overflow-wrap: anywhere; }
-.kopiuj { flex: none; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; background: var(--orange); color: var(--ink); border: 0; border-radius: 999px; padding: .8em 1.1em; cursor: pointer; }
+.instalacja p { font-size: 14px; line-height: 1.6; }
 .instalacja .pill.obrys { color: var(--cream); box-shadow: inset 0 0 0 3px var(--cream); margin-bottom: 0; }
 .instalacja .pill.obrys:hover { background: var(--cream); color: var(--ink); }
 
-/* dołącz: podanie dla artystów */
+/* dołącz: podanie to list, który wysuwa się z koperty */
 .dolacz { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
-.podanie { background: var(--cream); border: 3px solid var(--ink); border-radius: 24px; padding: 30px; box-shadow: 0 8px 0 var(--ink); }
+.list { --kop: 190px; position: relative; isolation: isolate; padding-bottom: 22px; }
+.list-okno { position: relative; z-index: 3; clip-path: inset(-140px -90px 0 -90px); }
+.podanie {
+  position: relative; margin: 0 22px; padding: 30px 30px calc(var(--kop) + 4px);
+  background-color: var(--cream);
+  background-image: linear-gradient(rgba(18, 18, 20, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(18, 18, 20, .07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 3px solid var(--ink); border-radius: 6px;
+  transform: rotate(-1.4deg); transform-origin: 50% 100%;
+  transition: transform 1s cubic-bezier(.2, .85, .25, 1.06) .45s;
+}
+.koperta { position: absolute; left: 0; right: 0; bottom: 0; height: var(--kop); }
+.koperta-przod { position: absolute; inset: 0; z-index: 4; background: var(--ink); border-radius: 6px 6px 14px 14px; box-shadow: 0 8px 0 var(--deep); overflow: hidden; }
+.zagiecia { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(246, 235, 218, .16); stroke-width: 2; }
+.zagiecia path { vector-effect: non-scaling-stroke; }
+.adres { position: absolute; left: 6%; top: 24%; color: var(--cream); transition: opacity .35s ease .3s; }
+.adres small { display: block; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; opacity: .6; }
+.adres b { display: block; font: 700 40px/.82 var(--teko); text-transform: uppercase; margin: 6px 0 8px; }
+.adres span { display: block; font-size: 13px; color: var(--orange); }
+.znaczek { position: absolute; right: 6%; top: 16%; width: 64px; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--orange); border: 5px dotted var(--ink); transform: rotate(3deg); }
+.znaczek svg { width: 36px; height: auto; color: var(--ink); --k-ring: rgba(246, 235, 218, .12); }
+.znaczek b { font: 700 17px/.8 var(--teko); text-transform: uppercase; }
+.stempel { position: absolute; right: 2%; top: 9%; width: 160px; height: auto; fill: none; stroke: var(--cream); color: var(--cream); opacity: .6; transform: rotate(-12deg); transition: opacity .2s ease-in 1.4s, transform .25s cubic-bezier(.6, 0, .9, .5) 1.4s; }
+.stempel text { fill: currentColor; stroke: none; font: 500 10px var(--mono); letter-spacing: .12em; }
+.klapa { position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 2; transform-origin: 50% 0; transform: perspective(1000px) rotateX(180deg); transition: transform .6s cubic-bezier(.45, 0, .55, 1), z-index .3s step-end; }
+.klapa > svg { display: block; width: 100%; height: 100%; fill: #1D1D21; stroke: rgba(246, 235, 218, .16); stroke-width: 2; }
+.klapa > svg path { vector-effect: non-scaling-stroke; }
+.pieczec { position: absolute; left: 50%; bottom: 0; width: 58px; height: 58px; transform: translate(-50%, 42%); display: grid; place-items: center; border-radius: 50%; background: var(--orange); border: 3px solid var(--deep); box-shadow: 0 3px 0 var(--deep); opacity: 0; transition: opacity .3s step-end; }
+.pieczec svg { width: 40px; height: auto; color: var(--ink); }
+/* koperta zamknięta, zanim ktoś do niej doskroluje */
+.list.zamkniety .klapa { transform: perspective(1000px) rotateX(0deg); z-index: 5; }
+.list.zamkniety .pieczec { opacity: 1; }
+.list.zamkniety .adres { opacity: 0; }
+.list.zamkniety .podanie { transform: translateY(calc(100% + 34px - var(--kop))); }
+.list.zamkniety .stempel { opacity: 0; transform: rotate(-22deg) scale(1.6); }
+.list.bez * { transition: none !important; }
+@media (hover: hover) {
+  .list.po .podanie { transition: transform .3s ease; }
+  .list.po:hover .podanie { transform: translateY(-8px) rotate(-.6deg); }
+}
 .podanie h3 { font-size: 50px; margin-bottom: 16px; }
 .podanie ol { margin: 0 0 26px; padding-left: 1.4em; }
 .podanie li { margin-bottom: .5em; }
@@ -180,6 +215,7 @@ body { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   .odkryj { opacity: 1; transform: none; transition: none; }
+  .podanie, .klapa, .stempel, .pieczec, .adres { transition: none; }
 }
 
 @media (max-width: 900px) {
@@ -204,7 +240,15 @@ body { overflow-x: clip; }
   .logo b { font-size: 25px; }
   .pill { padding: 1em 1.3em; letter-spacing: .16em; }
   .karta { padding: 24px 22px 10px; }
-  .podanie { padding: 24px 22px; }
+  .list { --kop: 150px; }
+  .podanie { margin: 0 8px; padding: 24px 16px calc(var(--kop) + 4px); }
+  .adres { top: 17%; }
+  .adres b { font-size: 30px; margin: 4px 0 6px; }
+  .adres small { font-size: 11px; }
+  .adres span { font-size: 12px; }
+  .znaczek { width: 54px; height: 64px; border-width: 4px; }
+  .znaczek svg { width: 30px; }
+  .stempel { width: 130px; }
 }
 /* Pokrętło odpada z logo i spada. Kto zareaguje, gra na całym ekranie. */
 .spad { position: fixed; left: 0; top: 0; z-index: 80; margin: 0; border: 0; background: none; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
@@ -329,10 +373,8 @@ html.w-grze { overflow: hidden; }
           <a class="pill" id="pobierz" href="https://github.com/kvmixms/zerolatencji/releases/download/odessij-0.1.0/ODESSIJ-macOS.zip">Pobierz za darmo</a>
           <p class="licznik" id="licznik" hidden></p>
           <div class="instalacja" id="instalacja" hidden>
-            <h4>Instalacja</h4>
-            <p>Plik pobiera się do folderu Pobrane. Otwórz Terminal (Cmd + spacja, wpisz „Terminal”), wklej tę linijkę i naciśnij Enter. Linijka sama rozpakuje plik i zainstaluje wtyczkę.</p>
-            <div class="komenda"><code id="komenda">cd ~/Downloads &amp;&amp; { ditto -xk ODESSIJ-macOS.zip . 2&gt;/dev/null; cd ODESSIJ; } &amp;&amp; mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components &amp;&amp; cp -R Odessij.vst3 ~/Library/Audio/Plug-Ins/VST3/ &amp;&amp; cp -R Odessij.component ~/Library/Audio/Plug-Ins/Components/ &amp;&amp; xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Odessij.vst3 ~/Library/Audio/Plug-Ins/Components/Odessij.component &amp;&amp; echo Gotowe</code><button class="kopiuj" type="button">Kopiuj</button></div>
-            <p>Wtyczka nie jest jeszcze podpisana u Apple, dlatego potrzebna jest ta linijka. Potem uruchom DAW jeszcze raz i szukaj „Zero Latencji / Odessij”. Jak już posłuchasz, napisz mi, co działa, a co nie.</p>
+            <h4>Dzięki!</h4>
+            <p>Plik pobiera się do folderu Pobrane. Jak zainstalować wtyczkę, przeczytasz w pliku INSTRUKCJA.txt w środku ZIP-a. Jak już posłuchasz, napisz mi, co działa, a co nie.</p>
             <div class="przyciski">
               <a class="pill obrys" href="https://ig.me/m/zerolatencji">Napisz opinię</a>
               <a class="pill obrys" href="https://buycoffee.to/zero-latencji" target="_blank" rel="noopener">Postaw kawę</a>
@@ -356,15 +398,38 @@ html.w-grze { overflow: hidden; }
         <p>Szukam ludzi z własnym klimatem: wokalistów, raperów, podcasterów. Nie liczy się sprzęt ani liczba obserwujących. Liczy się to, czy czujesz ten vibe.</p>
         <p>Jeśli pasujemy, Twój numer pokażę na kanałach Zero Latencji: przed i po na Instagramie, TikToku i YouTube. Miks w normalnej cenie, od 150 zł.</p>
       </div>
-      <div class="podanie">
-        <h3>Podanie</h3>
-        <ol>
-          <li>Kim jesteś i co robisz, w dwóch, trzech zdaniach.</li>
-          <li>Link do Twojego numeru albo nagrania. Może być demo z telefonu.</li>
-          <li>Dlaczego chcesz dołączyć.</li>
-        </ol>
-        <a class="pill" id="podanie" href="https://ig.me/m/zerolatencji" target="_blank" rel="noopener">Skopiuj wzór i napisz</a>
-        <p class="drobne">Przycisk kopiuje wzór podania i otwiera Instagram. Wklej go w wiadomości i uzupełnij.</p>
+      <div class="list">
+        <div class="list-okno">
+          <div class="podanie">
+            <h3>Podanie</h3>
+            <ol>
+              <li>Kim jesteś i co robisz, w dwóch, trzech zdaniach.</li>
+              <li>Link do Twojego numeru albo nagrania. Może być demo z telefonu.</li>
+              <li>Dlaczego chcesz dołączyć.</li>
+            </ol>
+            <a class="pill" id="podanie" href="https://ig.me/m/zerolatencji" target="_blank" rel="noopener">Skopiuj wzór i napisz</a>
+            <p class="drobne">Przycisk kopiuje wzór podania i otwiera Instagram. Wklej go w wiadomości i uzupełnij.</p>
+          </div>
+        </div>
+        <div class="koperta" aria-hidden="true">
+          <div class="klapa">
+            <svg viewBox="0 0 100 62" preserveAspectRatio="none"><path d="M0 0H100L55 56Q50 61 45 56Z"/></svg>
+            <span class="pieczec"><svg viewBox="0 0 640 605"><use href="#pokretlo" width="640" height="605"/></svg></span>
+          </div>
+          <div class="koperta-przod">
+            <svg class="zagiecia" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100L50 58L100 100"/></svg>
+            <div class="adres"><small>Do</small><b>Zero Latencji</b><span>@zerolatencji</span></div>
+            <span class="znaczek"><svg viewBox="0 0 640 605"><use href="#pokretlo" width="640" height="605"/></svg><b>0 ms</b></span>
+            <svg class="stempel" viewBox="0 0 200 100">
+              <defs><path id="stempel-luk" d="M50 50m-31 0a31 31 0 1 1 62 0a31 31 0 1 1-62 0"/></defs>
+              <circle cx="50" cy="50" r="42" stroke-width="2.5"/>
+              <circle cx="50" cy="50" r="24" stroke-width="1.5"/>
+              <text><textPath href="#stempel-luk" textLength="186">ZERO LATENCJI · POCZTA ·</textPath></text>
+              <text x="50" y="55" text-anchor="middle" style="font: 700 15px var(--teko); letter-spacing: .04em">NADANO</text>
+              <path stroke-width="2.5" d="M100 34q12-8 24 0t24 0t24 0t24 0M100 50q12-8 24 0t24 0t24 0t24 0M100 66q12-8 24 0t24 0t24 0t24 0"/>
+            </svg>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -446,7 +511,7 @@ html.w-grze { overflow: hidden; }
   function odkrywanie() {
     if (cichy) return;
     const o = new IntersectionObserver(w => w.forEach(e => { if (e.isIntersecting) { e.target.classList.add("widac"); o.unobserve(e.target); } }), { threshold: .12 });
-    document.querySelectorAll("section h2, section .etykieta, .karta, .krok, .uwaga, .zrzut, .darmo, .podtytul, .odessij p, .dolacz > div > p, .podanie, .kontakt p, .kontakt .przyciski")
+    document.querySelectorAll("section h2, section .etykieta, .karta, .krok, .uwaga, .zrzut, .darmo, .podtytul, .odessij p, .dolacz > div > p, .kontakt p, .kontakt .przyciski")
       .forEach(el => { if (el.closest(".odkryj")) return; el.classList.add("odkryj"); o.observe(el); });
     document.querySelectorAll(".uslugi .karta:nth-child(even), .kroki .krok:nth-child(2)").forEach(el => { el.style.transitionDelay = "90ms"; });
     document.querySelectorAll(".kroki .krok:nth-child(3)").forEach(el => { el.style.transitionDelay = "180ms"; });
@@ -531,9 +596,6 @@ html.w-grze { overflow: hidden; }
       inst.hidden = false;
       setTimeout(() => inst.scrollIntoView({ behavior: cichy ? "auto" : "smooth", block: "nearest" }), 300);
     });
-    const kopiuj = inst.querySelector(".kopiuj");
-    kopiuj.addEventListener("click", () => navigator.clipboard.writeText(document.getElementById("komenda").textContent)
-      .then(() => { kopiuj.textContent = "Skopiowane"; setTimeout(() => { kopiuj.textContent = "Kopiuj"; }, 2500); }, () => {}));
   })();
 
   // „Dołącz”: przycisk kopiuje wzór podania do schowka, a link otwiera Instagram w nowej karcie
@@ -544,6 +606,22 @@ html.w-grze { overflow: hidden; }
     b.addEventListener("click", () => {
       if (navigator.clipboard) navigator.clipboard.writeText(WZOR).then(() => { b.textContent = "Wzór skopiowany"; }, () => {});
     });
+  })();
+
+  // „Dołącz”: koperta otwiera się, kiedy ją widać, a list z podaniem z niej wyjeżdża
+  (() => {
+    const list = document.querySelector(".list"), koperta = list && list.querySelector(".koperta");
+    if (!koperta || cichy || !("IntersectionObserver" in window)) return;
+    list.classList.add("bez", "zamkniety");
+    void list.offsetWidth;
+    list.classList.remove("bez");
+    const o = new IntersectionObserver(w => {
+      if (!w.some(e => e.isIntersecting)) return;
+      o.disconnect();
+      list.classList.remove("zamkniety");
+      setTimeout(() => list.classList.add("po"), 1700);
+    }, { threshold: .6 });
+    o.observe(koperta);
   })();
 
   document.fonts.ready.then(() => {
