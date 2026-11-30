@@ -578,6 +578,7 @@ html.w-grze { overflow: hidden; }
     const btn = document.getElementById("pobierz");
     if (!btn) return;
     const IG = "https://ig.me/m/zero.latencji", ILE = 20, PLIK = "ODESSIJ-macOS.zip";
+    const STARE = 13; // pobrania sprzed podmiany ZIP-a 30.11; od podmiany GitHub liczy od zera
     const LICZNIK = "https://zerolatencji-licznik.vercel.app/api/";
     const licznik = document.getElementById("licznik"), inst = document.getElementById("instalacja");
     const naIG = (napis, opis) => { btn.href = IG; btn.textContent = napis; licznik.textContent = opis; licznik.hidden = false; };
@@ -606,7 +607,7 @@ html.w-grze { overflow: hidden; }
       .then(d => { btn.href = `${LICZNIK}pobierz${p.size ? "?" + p : ""}`; pokaz(d.zostalo); })
       .catch(() => fetch("https://api.github.com/repos/kvmixms/zerolatencji/releases/tags/odessij-0.1.0")
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
-        .then(d => { const plik = d.assets.find(a => a.name === PLIK); if (plik) pokaz(Math.max(0, ILE - plik.download_count)); }))
+        .then(d => { const plik = d.assets.find(a => a.name === PLIK); if (plik) pokaz(Math.max(0, ILE - STARE - plik.download_count)); }))
       .catch(() => {});
     btn.addEventListener("click", () => {
       if (btn.href === IG) return;
