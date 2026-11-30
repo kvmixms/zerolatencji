@@ -586,8 +586,6 @@ html.w-grze { overflow: hidden; }
       if (zostalo) { licznik.textContent = `Zostało darmowych: ${zostalo} z ${ILE}`; licznik.hidden = false; }
       else naIG("Kup za 15 €", "Darmowe sztuki się rozeszły. Napisz na Instagramie, wyślę wtyczkę.");
     };
-    const mac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
-    if (!mac) { naIG("Napisz na Instagramie", "Na razie tylko na Maca. Otwórz stronę na Macu albo napisz, dam znać, kiedy wyjdzie wersja na Windowsa."); return; }
     // skąd ktoś przyszedł: ?z= albo ?utm_source= w linku, inaczej strona, z której wszedł (pamiętane do końca wizyty);
     // zerolatencji.pl/#ja oznacza tę przeglądarkę jako moją, żeby moje pobrania nie zjadały darmowych sztuk
     const p = new URLSearchParams();
@@ -602,6 +600,12 @@ html.w-grze { overflow: hidden; }
       if (location.hash === "#ja") { localStorage.setItem("zl-ja", "1"); history.replaceState(null, "", location.pathname + location.search); }
       if (localStorage.getItem("zl-ja") === "1") p.set("ja", "1");
     } catch {}
+    // każde wejście (też z telefonu) trafia do licznika: same liczby, bez ciasteczek;
+    // strona wczytana zawczasu w tle liczy się dopiero, gdy ktoś ją naprawdę otworzy
+    const wejscie = () => fetch(`${LICZNIK}wejscie${p.size ? "?" + p : ""}`, { mode: "no-cors", cache: "no-store", keepalive: true }).catch(() => {});
+    if (document.prerendering) document.addEventListener("prerenderingchange", wejscie, { once: true }); else wejscie();
+    const mac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
+    if (!mac) { naIG("Napisz na Instagramie", "Na razie tylko na Maca. Otwórz stronę na Macu albo napisz, dam znać, kiedy wyjdzie wersja na Windowsa."); return; }
     fetch(LICZNIK + "stan")
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(d => { btn.href = `${LICZNIK}pobierz${p.size ? "?" + p : ""}`; pokaz(d.zostalo); })
