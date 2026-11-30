@@ -571,25 +571,42 @@ html.w-grze { overflow: hidden; }
     });
   })();
 
-  // ODESSIJ: pierwsze 20 pobrań za darmo. GitHub liczy pobrania pliku; po 20 przycisk prowadzi na Instagram.
+  // ODESSIJ: pierwsze 20 osób pobiera za darmo, potem przycisk prowadzi na Instagram.
+  // Licznik na Vercelu zapisuje źródło, sprzęt i kraj, odsiewa roboty i powtórki; gdy nie odpowiada, liczymy z GitHuba.
   // Pobierać można tylko na Macu (telefony i Windows nie zjadają darmowych sztuk).
   (() => {
     const btn = document.getElementById("pobierz");
     if (!btn) return;
     const IG = "https://ig.me/m/zerolatencji", ILE = 20, PLIK = "ODESSIJ-macOS.zip";
+    const LICZNIK = "https://zerolatencji-licznik.vercel.app/api/";
     const licznik = document.getElementById("licznik"), inst = document.getElementById("instalacja");
     const naIG = (napis, opis) => { btn.href = IG; btn.textContent = napis; licznik.textContent = opis; licznik.hidden = false; };
+    const pokaz = zostalo => {
+      if (zostalo) { licznik.textContent = `Zostało darmowych: ${zostalo} z ${ILE}`; licznik.hidden = false; }
+      else naIG("Kup za 15 €", "Darmowe sztuki się rozeszły. Napisz na Instagramie, wyślę wtyczkę.");
+    };
     const mac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
     if (!mac) { naIG("Napisz na Instagramie", "Na razie tylko na Maca. Otwórz stronę na Macu albo napisz, dam znać, kiedy wyjdzie wersja na Windowsa."); return; }
-    fetch("https://api.github.com/repos/kvmixms/zerolatencji/releases/tags/odessij-0.1.0")
+    // skąd ktoś przyszedł: ?z= albo ?utm_source= w linku, inaczej strona, z której wszedł (pamiętane do końca wizyty);
+    // zerolatencji.pl/#ja oznacza tę przeglądarkę jako moją, żeby moje pobrania nie zjadały darmowych sztuk
+    const p = new URLSearchParams();
+    try {
+      const q = new URLSearchParams(location.search);
+      let z = q.get("z") || q.get("utm_source") || "";
+      if (!z && document.referrer) { const h = new URL(document.referrer).hostname; if (h !== location.hostname) z = h; }
+      if (z) sessionStorage.setItem("zl-z", z); else z = sessionStorage.getItem("zl-z") || "";
+      if (z) p.set("z", z);
+    } catch {}
+    try {
+      if (location.hash === "#ja") { localStorage.setItem("zl-ja", "1"); history.replaceState(null, "", location.pathname + location.search); }
+      if (localStorage.getItem("zl-ja") === "1") p.set("ja", "1");
+    } catch {}
+    fetch(LICZNIK + "stan")
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(d => {
-        const plik = d.assets.find(a => a.name === PLIK);
-        if (!plik) return;
-        const zostalo = Math.max(0, ILE - plik.download_count);
-        if (zostalo) { licznik.textContent = `Zostało darmowych: ${zostalo} z ${ILE}`; licznik.hidden = false; }
-        else naIG("Kup za 15 €", "Darmowe sztuki się rozeszły. Napisz na Instagramie, wyślę wtyczkę.");
-      })
+      .then(d => { btn.href = `${LICZNIK}pobierz${p.size ? "?" + p : ""}`; pokaz(d.zostalo); })
+      .catch(() => fetch("https://api.github.com/repos/kvmixms/zerolatencji/releases/tags/odessij-0.1.0")
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(d => { const plik = d.assets.find(a => a.name === PLIK); if (plik) pokaz(Math.max(0, ILE - plik.download_count)); }))
       .catch(() => {});
     btn.addEventListener("click", () => {
       if (btn.href === IG) return;
